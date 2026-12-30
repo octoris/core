@@ -1,0 +1,177 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import http from 'node:http'
+import { Readable } from 'node:stream'
+import { text } from 'node:stream/consumers'
+import { setTimeout } from 'node:timers/promises'
+import { router } from '../lib/app.js'
+import { json, redirect, send, withHeaders } from '../lib/responses.js'
+import { GET, POST } from '../lib/routes.js'
+import { listen } from '../lib/server.js'
+
+// Starts an app on a free port and stops it again once the test is done
+async function start (t, routes, options) {
+  const { url, close } = await listen({ port: 0, ...options }, router(routes))
+
+  t.after(close)
+
+  return url
+}
+
+function fail () {
+  throw new Error('secret details')
+}
+
+test('listen(options, app) answers real requests', async t => {
+  const url = await start(t, [
+    GET('/hi/:name', ({ params, query, headers }) => json(200, { params, query, agent: headers['x-agent'] }))
+  ])
+  const res = await fetch(`${url}/hi/jim?a=1&a=2&b=c%20d`, { headers: { 'X-Agent': 'test' } })
+
+  assert.equal(res.status, 200)
+  assert.equal(res.headers.get('content-type'), 'application/json')
+  assert.deepEqual(await res.json(), { params: { name: 'jim' }, query: { a: ['1', '2'], b: 'c d' }, agent: 'test' })
+})
+
+test('listen() counts the content length in bytes', async t => {
+  const url = await start(t, [GET('/', () => send(200, 'héllo 🎉'))])
+  const res = await fetch(url)
+
+  assert.equal(res.headers.get('content-length'), '11')
+  assert.equal(await res.text(), 'héllo 🎉')
+})
+
+test('listen() sends bytes, streams, redirects and repeated headers', async t => {
+  const url = await start(t, [
+    GET('/bytes', () => send(200, Buffer.from('bytes'))),
+    GET('/stream', () => send(200, Readable.from(['str', 'eam']))),
+    GET('/go', () => redirect(302, '/bytes')),
+    GET('/cookies', () => withHeaders({ 'Set-Cookie': ['a=1', 'b=2'] }, send(204, '')))
+  ])
+
+  assert.equal(await (await fetch(`${url}/bytes`)).text(), 'bytes')
+  assert.equal(await (await fetch(`${url}/stream`)).text(), 'stream')
+  assert.equal(await (await fetch(`${url}/go`)).text(), 'bytes')
+
+  const cookies = await fetch(`${url}/cookies`)
+
+  assert.equal(cookies.status, 204)
+  assert.equal(cookies.headers.get('content-length'), null)
+  assert.deepEqual(cookies.headers.getSetCookie(), ['a=1', 'b=2'])
+})
+
+test('listen() answers HEAD without a body', async t => {
+  const stream = Readable.from(['never sent'])
+  const url = await start(t, [GET('/', () => send(200, 'hello')), GET('/stream', () => send(200, stream))])
+  const res = await fetch(url, { method: 'HEAD' })
+
+  assert.equal(res.headers.get('content-length'), '5')
+  assert.equal(await res.text(), '')
+  assert.equal((await fetch(`${url}/stream`, { method: 'HEAD' })).status, 200)
+  assert.equal(stream.destroyed, true)
+})
+
+test('listen() gives handlers the node request to read the body from', async t => {
+  const url = await start(t, [POST('/', async ({ raw }) => send(200, await text(raw)))])
+
+  assert.equal(await (await fetch(url, { method: 'POST', body: 'data' })).text(), 'data')
+})
+
+test('listen() handles requests that use a full url', async t => {
+  const url = await start(t, [GET('/a', ({ query }) => json(200, query))])
+  const body = await new Promise((resolve, reject) => {
+    http.get(url, { path: 'http://example.com/a?b=1' }, res => resolve(text(res))).on('error', reject)
+  })
+
+  assert.equal(body, '{"b":"1"}')
+})
+
+test('listen() prints errors and hides them from the user', async t => {
+  const print = t.mock.method(console, 'error', () => {})
+  const url = await start(t, [GET('/', fail)])
+  const res = await fetch(url)
+
+  assert.equal(res.status, 500)
+  assert.equal(await res.text(), 'Something borked Jim!')
+  assert.equal(print.mock.calls[0].arguments[0].message, 'secret details')
+})
+
+test('listen() lets onError decide the response', async t => {
+  const url = await start(t, [GET('/a', fail)], {
+    onError: (error, { path }) => json(503, { path, message: error.message })
+  })
+  const res = await fetch(`${url}/a`)
+
+  assert.equal(res.status, 503)
+  assert.deepEqual(await res.json(), { path: '/a', message: 'secret details' })
+})
+
+test('listen() still answers when onError fails', async t => {
+  t.mock.method(console, 'error', () => {})
+
+  const url = await start(t, [GET('/', fail)], { onError: fail })
+
+  assert.equal((await fetch(url)).status, 500)
+})
+
+test('listen() reports handlers that do not return a response', async t => {
+  const url = await start(t, [GET('/curried', () => send(200)), GET('/nothing', () => {})], {
+    onError: error => send(500, error.message)
+  })
+
+  assert.match(await (await fetch(`${url}/curried`)).text(), /missing an argument/)
+  assert.match(await (await fetch(`${url}/nothing`)).text(), /must return a response/)
+})
+
+test('listen() cuts the connection when a stream fails halfway', async t => {
+  async function * broken () {
+    yield 'start'
+    throw new Error('disk on fire')
+  }
+
+  const errors = []
+  const url = await start(t, [GET('/', () => send(200, Readable.from(broken())))], {
+    onError: error => {
+      errors.push(error.message)
+
+      return send(500, '')
+    }
+  })
+
+  await assert.rejects(async () => (await fetch(url)).text())
+  assert.deepEqual(errors, ['disk on fire'])
+})
+
+test('listen() cleans up and stays quiet when the user leaves early', async t => {
+  async function * endless () {
+    while (true) {
+      yield 'more'
+      await setTimeout(1)
+    }
+  }
+
+  const errors = []
+  const stream = Readable.from(endless())
+  const url = await start(t, [GET('/', () => send(200, stream)), GET('/ok', () => send(200, 'ok'))], {
+    onError: error => {
+      errors.push(error)
+
+      return send(500, '')
+    }
+  })
+  const closed = new Promise(resolve => stream.once('close', resolve))
+  const user = new AbortController()
+
+  await fetch(url, { signal: user.signal })
+  user.abort()
+  await closed
+
+  assert.equal(await (await fetch(`${url}/ok`)).text(), 'ok')
+  assert.deepEqual(errors, [])
+})
+
+test('listen() rejects when the port is taken', async t => {
+  const url = await start(t, [])
+
+  await assert.rejects(listen({ port: Number(new URL(url).port) }, router([])), { code: 'EADDRINUSE' })
+})
