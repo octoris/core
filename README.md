@@ -22,9 +22,15 @@
   </a>
 </p>
 
-A small and simple node server framework.
+A small, functional http framework for Node.js with no dependencies.
+
+- **Routes, requests and responses are plain data**, so they are easy to read, reuse and test
+- **Handlers are just functions** that take a request and return a response
+- **Middleware is just function composition**
 
 ## Install
+
+Octoris needs Node.js 24 or newer.
 
 ```
 npm i octoris
@@ -32,49 +38,115 @@ npm i octoris
 
 ## Usage
 
-Create a basic server:
 ```js
-const { listen } = require('octoris')
-const routes = require('./routes')
+import { GET, POST, group, json, listen, router, send } from 'octoris'
 
-listen({ port: 3000 }, routes)
-  .then(addr => console.log(`Server Listening on ${addr}`))
-  .catch(console.error)
-```
-
-routes.js:
-```js
-const { router, response, methods } = require('octoris')
-const { send } = response
-const { route, fixed, composeRoutes } = router
-const { GET } = methods
-
-function homeHandler () {
+function home () {
   return send(200, 'Hello Home!')
 }
 
-function aboutHandler () {
-  return send(200, 'Hello About!')
+function listUsers () {
+  return json(200, [{ id: '1' }])
 }
 
-const home = route([fixed('home')], [
-  GET(homeHandler)
+function getUser ({ params }) {
+  return json(200, { id: params.id })
+}
+
+function createUser () {
+  return json(201, { id: '2' })
+}
+
+const app = router([
+  GET('/', home),
+  ...group('/users', [
+    GET('/', listUsers),
+    GET('/:id', getUser),
+    POST('/', createUser)
+  ])
 ])
 
-const about = route([fixed('about')], [
-  GET(aboutHandler)
-])
+const { url } = await listen({ port: 3000 }, app)
 
-module.exports = composeRoutes({ logger: true }, [about, home])
+console.log(`Server listening on ${url}`)
+```
+
+### Routes
+
+| Path | Matches | Params |
+|---|---|---|
+| `/users/me` | `/users/me` | |
+| `/users/:id` | `/users/1` | `{ id: '1' }` |
+| `/files/*` | `/files/a/b.txt` | `{ '*': 'a/b.txt' }` |
+
+Exact paths win over params, and params win over `*`, no matter the order you list them in. Routes that conflict throw an error when your app starts.
+
+### Requests
+
+Handlers get a plain object, and can be async:
+
+- `method`, `path`, `params`, `query` and `headers`
+- `raw`: the Node.js request, for things like reading the body
+
+### Responses
+
+```js
+send(200, 'Hello') // text, bytes or a stream
+json(200, { id: 1 })
+redirect(302, '/login')
+withHeaders({ 'Cache-Control': 'no-store' }, json(200, { id: 1 }))
+```
+
+Each of these returns `{ status, headers, body }`. They are also curried, so `const ok = send(200)` gives you a function that waits for the body.
+
+### Middleware
+
+Middleware takes a handler and returns a new one. An app is a handler too, so the same function can wrap one route or all of them:
+
+```js
+function withLogging (handler) {
+  return async request => {
+    const response = await handler(request)
+
+    console.log(request.method, request.path, response.status)
+
+    return response
+  }
+}
+
+listen({ port: 3000 }, withLogging(app))
+```
+
+### Errors
+
+When a handler throws, Octoris prints the error and answers with a 500. Use `onError` to do something else:
+
+```js
+listen({
+  port: 3000,
+  onError: (error, request) => json(500, { error: 'Something went wrong' })
+}, app)
+```
+
+### Testing
+
+You don't need a server to test an app, call it with a request:
+
+```js
+const response = await app({ method: 'GET', path: '/users/1' })
+
+// { status: 200, headers: { 'content-type': 'application/json' }, body: '{"id":"1"}' }
 ```
 
 ## Documentation
 
-You can find the documentation [here](https://octoris.gitbook.io/octoris)
+The [documentation site](https://octoris.gitbook.io/octoris) still covers Octoris 0.4, and will be updated for the api above.
 
 ## Official Middleware
 
 Here is a list of official released middleware for Octoris
+
+> These were made for Octoris 0.4 and are being updated, they do not work with the api above yet.
 
 - [serve-static](https://github.com/octoris/serve-static)
 - [body-parser](https://github.com/octoris/body-parser)
