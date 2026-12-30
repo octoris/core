@@ -12,7 +12,7 @@ Please write and use meaningful and helpful commit messages for your contributio
 
 ## Testing
 
-Current testing framework is [Tape](https://www.npmjs.com/package/tape) Please foollow the testing setup for any new, or changing functionality. Obviously all tests should be passing when you go to open your PR.
+Tests use the [Node.js built-in test runner](https://nodejs.org/api/test.html). Please follow the testing setup for any new, or changing functionality. Obviously all tests should be passing when you go to open your PR.
 
 ## Documentation
 

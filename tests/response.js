@@ -1,85 +1,73 @@
-const test = require('tape')
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
 const response = require('../lib/response')
 
-function generateResponse (fn) {
+const badCode = {
+  name: 'TypeError',
+  message: 'Code must be provided and it must be a string or number'
+}
+
+function mockResponse () {
   return {
-    code: 0,
     writeHead (code) {
       this.code = code
-      return true
     },
-    end: fn
+    end (data) {
+      this.ended = true
+      this.data = data
+    }
   }
 }
 
-test('response.json(code, data)', t => {
-  const resObj = generateResponse(data => {
-    t.same(data, { a: 1 })
-    t.same(resObj.code, 200)
-    t.end()
-  })
+// Runs a responder the same way the router does, and gives back what was written
+async function run (responder, request = {}) {
+  const res = mockResponse()
+  const respond = await responder
 
-  response.json(200, { a: 1 }).then(fn => fn(({ response: resObj })))
+  respond({ response: res, request })
+
+  return res
+}
+
+test('response.json(code, data)', async () => {
+  const res = await run(response.json(200, { a: 1 }))
+
+  assert.equal(res.code, 200)
+  assert.deepEqual(res.data, { a: 1 })
 })
 
-test('response.json() Throws error with bad code', t => {
-  const resObj = generateResponse(() => {})
-
-  try {
-    response.json([], { a: 1 })
-      .then(fn => fn(({ response: resObj })))
-  } catch (err) {
-    t.same(err.message, 'Code must be provided and it must be a string or number')
-    t.end()
-  }
+test('response.json() Throws error with bad code', () => {
+  assert.throws(() => response.json([], { a: 1 }), badCode)
 })
 
-test('response.redirect(url, data)', t => {
-  const resObj = generateResponse(data => {
-    t.same(data, 'redirect')
-    t.same(resObj.code, 302)
-    t.end()
-  })
+test('response.redirect(url, data)', async () => {
+  const res = await run(response.redirect('google.com', 'redirect'))
 
-  response.redirect('google.com', 'redirect').then(fn => fn({ response: resObj, request: {} }))
+  assert.equal(res.code, 302)
+  assert.equal(res.data, 'redirect')
 })
 
-test('response.redirect() Immediate response if method is HEAD', t => {
-  const resObj = generateResponse((data) => {
-    t.same(data, undefined, 'No data returned for HEAD method')
-    t.end()
-  })
+test('response.redirect() Sends no data if method is HEAD', async () => {
+  const res = await run(response.redirect('google.com', 'redirect'), { method: 'HEAD' })
 
-  response.redirect('google.com', 'redirect').then(fn => fn({ response: resObj, request: { method: 'HEAD' } }))
+  assert.equal(res.ended, true)
+  assert.equal(res.data, undefined)
 })
 
-test('response.send(code, data)', t => {
-  const resObj = generateResponse(data => {
-    t.same(data, 'google.com')
-    t.same(resObj.code, 200)
-    t.end()
-  })
+test('response.send(code, data)', async () => {
+  const res = await run(response.send(200, 'google.com'))
 
-  response.send(200, 'google.com').then(fn => fn({ response: resObj, request: {} }))
+  assert.equal(res.code, 200)
+  assert.equal(res.data, 'google.com')
 })
 
-test('response.send() Throws error with bad code', t => {
-  const resObj = generateResponse(() => { })
-
-  try {
-    response.send([], { a: 1 })
-      .then(fn => fn(({ response: resObj })))
-  } catch (err) {
-    t.same(err.message, 'Code must be provided and it must be a string or number')
-    t.end()
-  }
+test('response.send() Throws error with bad code', () => {
+  assert.throws(() => response.send([], { a: 1 }), badCode)
 })
 
-test('response.send() Immediate response if method is HEAD', t => {
-  const resObj = generateResponse((data) => {
-    t.same(data, undefined, 'No data returned for HEAD method')
-    t.end()
-  })
+test('response.send() Sends no data if method is HEAD', async () => {
+  const res = await run(response.send(200, 'redirect'), { method: 'HEAD' })
 
-  response.send(200, 'redirect').then(fn => fn({ response: resObj, request: { method: 'HEAD' } }))
+  assert.equal(res.ended, true)
+  assert.equal(res.data, undefined)
 })

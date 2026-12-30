@@ -4,7 +4,7 @@
   "description": "A functional and friendly node http framework",
   "main": "lib/index.js",
   "scripts": {
-    "test": "tape tests/*.js | tap-on",
+    "test": "node --test \"tests/**/*.js\"",
     "lint:fix": "eslint . --fix",
     "lint": "eslint .",
     "local:cov": "nyc --reporter=html npm test",
@@ -48,9 +48,7 @@
   "devDependencies": {
     "eslint": "10.17.0",
     "neostandard": "0.14.2",
-    "nyc": "18.0.0",
-    "tap-on": "1.0.0",
-    "tape": "5.12.0"
+    "nyc": "18.0.0"
   },
   "dependencies": {
     "encodeurl": "3.0.1",

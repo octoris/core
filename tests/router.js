@@ -1,4 +1,5 @@
-const test = require('tape')
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
 const router = require('../lib/router')
 const { GET } = require('../lib/methods')
 const { send } = require('../lib/response')
@@ -14,32 +15,46 @@ const req = {
   method: 'GET'
 }
 
-test('router.param(p)', t => {
+function mockResponse (finished = false) {
+  return {
+    finished,
+    writeHead (status, headers) {
+      this.status = status
+      this.contentType = headers
+    },
+
+    end (data) {
+      this.finished = true
+      this.body = data
+
+      return data
+    }
+  }
+}
+
+test('router.param(p)', () => {
   const data = router.param('foo')
 
-  t.same(data, new Map([['name', 'foo'], ['type', 'param']]))
-  t.end()
+  assert.deepEqual(data, new Map([['name', 'foo'], ['type', 'param']]))
 })
 
-test('router.fixed(uri)', t => {
+test('router.fixed(uri)', () => {
   const data = router.fixed('foo')
 
-  t.same(data, new Map([['name', 'foo'], ['type', 'static']]))
-  t.end()
+  assert.deepEqual(data, new Map([['name', 'foo'], ['type', 'static']]))
 })
 
-test('router.all()', t => {
+test('router.all()', () => {
   const data = router.all()
 
-  t.same(data, new Map([['name', 'all'], ['type', 'catch-all']]))
-  t.end()
+  assert.deepEqual(data, new Map([['name', 'all'], ['type', 'catch-all']]))
 })
 
-test('router.route(routePath, methods, middleware)', t => {
+test('router.route(routePath, methods, middleware)', () => {
   const strMethods = GET(() => true)
   const str = router.route(['string'], [strMethods])
 
-  t.same(home, new Map([
+  assert.deepEqual(home, new Map([
     ['home', new Map([
       ['name', 'home'],
       ['type', 'static'],
@@ -47,7 +62,7 @@ test('router.route(routePath, methods, middleware)', t => {
       ['middleware', []]
     ])]
   ]))
-  t.same(about, new Map([
+  assert.deepEqual(about, new Map([
     ['about', new Map([
       ['name', 'about'],
       ['type', 'static'],
@@ -55,7 +70,7 @@ test('router.route(routePath, methods, middleware)', t => {
       ['middleware', aboutMiddleware]
     ])]
   ]))
-  t.same(str, new Map([
+  assert.deepEqual(str, new Map([
     ['string', new Map([
       ['name', 'string'],
       ['type', 'static'],
@@ -63,13 +78,12 @@ test('router.route(routePath, methods, middleware)', t => {
       ['middleware', []]
     ])]
   ]))
-  t.end()
 })
 
-test('router.concatRoutes(root, routes)', t => {
+test('router.concatRoutes(root, routes)', () => {
   const result = router.concatRoutes([home], [about])
 
-  t.same(result, new Map([
+  assert.deepEqual(result, new Map([
     ['home', new Map([
       ['name', 'home'],
       ['type', 'static'],
@@ -83,116 +97,58 @@ test('router.concatRoutes(root, routes)', t => {
       ])]
     ])]
   ]))
-  t.same(result.get('home').get('about'), new Map([
+  assert.deepEqual(result.get('home').get('about'), new Map([
     ['name', 'about'],
     ['type', 'static'],
     ['methods', aboutMethods],
     ['middleware', aboutMiddleware]
   ]))
-  t.end()
 })
 
-test('router.composeRoutes(opts, routes, mw) Initialization', t => {
+test('router.composeRoutes(opts, routes, mw) Initialization', () => {
   const results = router.composeRoutes({ logger: true }, [home, about])
   const resultsNoLogger = router.composeRoutes({ logger: false }, [home])
   const resultsCustomLogger = router.composeRoutes({ logger: { name: 'test' } }, [about], [() => true])
 
-  t.same(typeof results, 'function', 'Results returned is a function')
-  t.same(typeof resultsNoLogger, 'function', 'Still returns a function with no logger attached')
-  t.same(typeof resultsCustomLogger, 'function', 'With custom logger info still returns a function')
-  t.end()
+  assert.equal(typeof results, 'function')
+  assert.equal(typeof resultsNoLogger, 'function')
+  assert.equal(typeof resultsCustomLogger, 'function')
 })
 
-test('router.composeRoutes(opts, routes, mw) Functionality', t => {
-  const listener = router.composeRoutes({ logger: true }, [home, about])
-  const res = {
-    finished: false,
-    writeHead () {
-      return true
-    },
+test('router.composeRoutes(opts, routes, mw) Functionality', async () => {
+  const listener = router.composeRoutes({ logger: false }, [home, about])
+  const ctx = await listener(req, mockResponse())
 
-    end (a) {
-      this.finished = true
-
-      return a
-    }
-  }
-
-  listener(req, res).then(ctx => {
-    t.same(ctx.response.headers, {}, 'Headers object was set within response')
-    t.same(typeof ctx.response.setHeaders, 'function', 'setHeaders function was set within response')
-    ctx.response.setHeaders({ foo: 'bar' })
-    t.same(ctx.response.headers, { foo: 'bar' }, 'Able to set headers within response')
-    t.same(ctx.search, 'q=foobar', 'Search query was set')
-    t.same(ctx.query.q, 'foobar', 'Query object set')
-    t.end()
-  })
+  assert.deepEqual(ctx.response.headers, {})
+  assert.equal(typeof ctx.response.setHeaders, 'function')
+  ctx.response.setHeaders({ foo: 'bar' })
+  assert.deepEqual(ctx.response.headers, { foo: 'bar' })
+  assert.equal(ctx.search, 'q=foobar')
+  assert.equal(ctx.query.q, 'foobar')
 })
 
-test('router.composeRoutes(opts, routes, mw) already finished', t => {
-  const listener = router.composeRoutes({ logger: true }, [home, about])
-  const res = {
-    finished: true,
-    writeHead (status, type) {
-      this.status = status
-      this.contentType = type
-    },
+test('router.composeRoutes(opts, routes, mw) already finished', async () => {
+  const listener = router.composeRoutes({ logger: false }, [home, about])
+  const ctx = await listener(req, mockResponse(true))
 
-    end (a) {
-      this.finished = true
-
-      return a
-    }
-  }
-
-  listener(req, res).then(ctx => {
-    t.same(ctx, undefined, 'Context is undefined and a 404 is thrown')
-    t.end()
-  })
+  assert.equal(ctx, undefined)
 })
 
-test('router.composeRoutes(opts, routes, mw) route not found', t => {
+test('router.composeRoutes(opts, routes, mw) route not found', async () => {
   const listener = router.composeRoutes({ logger: true }, [about])
-  const res = {
-    finished: false,
-    writeHead (status, type) {
-      this.status = status
-      this.contentType = type
-    },
+  const res = mockResponse()
+  const body = await listener(req, res)
 
-    end (a) {
-      this.finished = true
-
-      return a
-    }
-  }
-
-  listener(req, res).then(ctx => {
-    t.same(ctx, 'Unable to find http://example.com/home?q=foobar', 'Got back 404 message')
-    t.end()
-  })
+  assert.equal(res.status, 404)
+  assert.equal(body, 'Unable to find http://example.com/home?q=foobar')
 })
 
-test('router.composeRoutes(opts, routes, mw) error handling', t => {
+test('router.composeRoutes(opts, routes, mw) error handling', async () => {
   const listener = router.composeRoutes({ logger: false }, [home, about], [() => true])
-  const res = {
-    finished: false,
-    writeHead (status, type) {
-      this.status = status
-      this.contentType = type
-    },
+  const res = mockResponse()
 
-    end (a) {
-      this.finished = true
-      this.response = a
+  await listener(req, res)
 
-      return a
-    }
-  }
-
-  listener(req, res).then(() => {
-    t.same(res.status, 500, 'Status set to 500', 'Set status code to 500')
-    t.same(res.response, 'Something borked Jim!', 'Gave back error message')
-  })
-    .finally(() => t.end())
+  assert.equal(res.status, 500)
+  assert.equal(res.body, 'Something borked Jim!')
 })
