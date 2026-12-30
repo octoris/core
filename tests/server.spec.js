@@ -174,6 +174,41 @@ test('listen() answers with an error when a stream was already used up', async t
   assert.deepEqual([res.status, await res.text()], [500, 'The stream of a response was already closed'])
 })
 
+test('listen() closes a stream when the user left before it was sent', async t => {
+  const stream = Readable.from(['never sent'])
+  const closed = new Promise(resolve => stream.once('close', resolve))
+  const user = new AbortController()
+  const errors = []
+  const url = await start(t, [GET('/', async ({ raw }) => {
+    const left = new Promise(resolve => raw.socket.once('close', resolve))
+
+    user.abort()
+    await left
+
+    return send(200, stream)
+  })], { onError: error => errors.push(error) })
+
+  await assert.rejects(fetch(url, { signal: user.signal }), { name: 'AbortError' })
+  await Promise.race([closed, setTimeout(1000)])
+
+  assert.equal(stream.destroyed, true)
+  assert.deepEqual(errors, [])
+})
+
+test('listen() closes streams it is not able to send', async t => {
+  const streams = [Readable.from(['a']), Readable.from(['b']), Readable.from(['c'])]
+  const url = await start(t, [
+    GET('/header', () => withHeaders({ 'x-bad': 'a\r\nb' }, send(200, streams[0]))),
+    GET('/status', () => ({ ...send(200, streams[1]), status: 99 })),
+    GET('/empty', () => send(204, streams[2]))
+  ], { onError: () => send(500, '') })
+
+  assert.equal((await fetch(`${url}/header`)).status, 500)
+  assert.equal((await fetch(`${url}/status`)).status, 500)
+  assert.equal((await fetch(`${url}/empty`)).status, 204)
+  assert.deepEqual(streams.map(({ destroyed }) => destroyed), [true, true, true])
+})
+
 test('listen() cuts the connection when a stream fails halfway', async t => {
   async function * broken () {
     yield 'start'
