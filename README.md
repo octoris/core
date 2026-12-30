@@ -12,7 +12,7 @@
     <img alt="License" src="https://img.shields.io/npm/l/octoris?style=flat-square" />
   </a>
   <a href="https://github.com/octoris/core/actions/workflows/ci.yml">
-    <img alt="Build Status" src="https://img.shields.io/github/actions/workflow/status/octoris/core/ci.yml?branch=master&style=flat-square" />
+    <img alt="Build Status" src="https://img.shields.io/github/actions/workflow/status/octoris/core/ci.yml?branch=main&style=flat-square" />
   </a>
 </p>
 
@@ -82,6 +82,6 @@ Here is a list of official released middleware for Octoris
 
 ## Contribute
 
-[Checkout the contribute file here](https://github.com/octoris/core/blob/master/.github/CONTRIBUTING.md)
+[Checkout the contribute file here](https://github.com/octoris/core/blob/main/.github/CONTRIBUTING.md)
 
 Please check this file regularly as it is **Subject to change** and **updated** as the project continues to develop and grow!
