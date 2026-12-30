@@ -29,6 +29,7 @@ A small, functional http framework for Node.js with no dependencies.
 - **Middleware is just function composition**
 - **No dependencies**, installing Octoris adds one package under 100 kB, the smallest in [our benchmarks](benchmarks#size)
 - **Fast**, it keeps up with Hono and uses over 30% less CPU than Express in [our benchmarks](#performance)
+- **Kind errors**, when something is wrong [Octoris has your back](#octoris-has-your-back)
 - **Careful by default**, and [tested against hostile input](#reliability-and-safety)
 
 ## Install
@@ -208,6 +209,36 @@ function getUser ({ params, user }: Request<'/users/:id'> & { user: string }) {
 ```
 
 You also need `@types/node` in your project, because Octoris uses the types from Node.js.
+
+## Octoris has your back
+
+Everyone makes mistakes, and an error should help you fix them. Inspired by the [Elm](https://elm-lang.org) compiler, Octoris tells you what went wrong, what it should look like, and what probably caused it.
+
+Say you forget an `await` in your middleware:
+
+```js
+function withoutCache (handler) {
+  return async request => withHeaders({ 'cache-control': 'no-store' }, handler(request))
+}
+```
+
+This is what you get:
+
+```
+TypeError: I need a response to add headers to, but I got a promise.
+
+Try something like this:
+
+    withHeaders({ 'cache-control': 'no-store' }, await handler(request))
+
+Hint: Is there an await missing? Handlers can be async, so middleware has to wait for them.
+```
+
+- **Most mistakes show up when your app starts**, like a missing handler, two routes that match the same requests, or a path that can never match
+- **The error points at your code**, the stack trace starts at the line with the mistake whenever it can
+- **These messages are only for you**, your users get a plain 500
+
+Did you run into an error that wasn't helpful? [Let us know](https://github.com/octoris/core/issues), we see that as a bug!
 
 ## Performance
 
