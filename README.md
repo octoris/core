@@ -219,6 +219,8 @@ Octoris falls just a little behind in terms of speed, I've traded some of that f
 
 For most apps, the difference is far smaller than a single database query, you can See [how this was measured](benchmarks), and run it yourself.
 
+![Installed size and number of packages](benchmarks/results/size.svg)
+
 ## Reliability and safety
 
 These work without any setup:
