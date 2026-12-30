@@ -171,5 +171,5 @@ test('withBody() lets tests pass in their own body', async () => {
 test('withBody() is curried and throws early when used wrong', () => {
   assert.equal(typeof withBody({ limit: 10 })(echo), 'function')
   assert.throws(() => withBody({ limit: '1mb' }, echo), { name: 'TypeError', message: /whole number of bytes/ })
-  assert.throws(() => withBody(echo)({}), { name: 'TypeError', message: /options first/ })
+  assert.throws(() => withBody(echo)({}), { name: 'TypeError', message: /options come first/ })
 })

@@ -1,0 +1,149 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { GET, group, json, listen, redirect, router, send, serveStatic, toListener, withBody, withHeaders } from '../lib/index.js'
+
+function home () {
+  return send(200, 'home')
+}
+
+/**
+ * Every mistake has to say what is wrong, and show an example
+ * @sig explains : (() -> a, RegExp...) -> undefined
+ */
+function explains (fn, ...patterns) {
+  assert.throws(fn, error => {
+    assert.equal(error.name, 'TypeError')
+    assert.match(error.message, /\n\nTry something like this:\n\n {4}\S/)
+    patterns.forEach(pattern => assert.match(error.message, pattern))
+
+    return true
+  })
+}
+
+test('groups work with and without spreading them, at any depth', async () => {
+  const users = group('/users', [GET('/', home), group('/:id', [GET('/posts', home)])])
+
+  for (const app of [router([GET('/', home), users]), router([GET('/', home), ...users]), router([[[GET('/', home)], users]])]) {
+    for (const path of ['/', '/users', '/users/1/posts']) {
+      assert.deepEqual(await app({ method: 'GET', path }), home(), path)
+    }
+  }
+})
+
+test('an empty list leaves a route out', async () => {
+  const { status } = await router([GET('/', home), []])({ method: 'GET', path: '/debug' })
+
+  assert.equal(status, 404)
+})
+
+test('router() and group() explain what is wrong with a list', () => {
+  explains(() => router(), /list of routes for router, but I got undefined/)
+  explains(() => router(GET('/a', home)), /I got the route GET \/a/, /Hint: Put \[ and \]/)
+  explains(() => router([GET('/a', home), undefined]), /item 2 is undefined/)
+  explains(() => router([false]), /item 1 is false/, /Hint: To leave a route out/)
+  explains(() => router([home]), /item 1 is a function/)
+  explains(() => group('/a', GET('/b', home)), /list of routes for group/)
+  explains(() => group('/a', [null]), /item 1 is null/)
+})
+
+test('routes explain paths that could never match', () => {
+  explains(() => GET('users', home), /the string "users"/, / {4}\/users/)
+  explains(() => GET('/a?b=1', home), /"\?" or "#"/, /request\.query/)
+  explains(() => GET('/a#b', home), /"\?" or "#"/)
+  explains(() => GET('/a//b', home), /two slashes/, / {4}\/a\/b/)
+  explains(() => GET('/a*', home), /"\*" in a place/)
+  explains(() => GET('/caf%C3%A9', home), /url encoded/)
+  explains(() => GET('/:id?', home), /optional param/, /two routes/)
+  explains(() => GET('/:id(\\d+)', home), /do not understand: :id\(/)
+  explains(() => GET('/:id.json', home), /do not understand/)
+  explains(() => group('/a?b', []), /for group/)
+  explains(() => router([{ method: 'GET', path: '/a*', handler: home }]), /"\*" in a place/)
+})
+
+test('unusual paths that do work are left alone', async () => {
+  for (const [path, wanted] of [['/café', '/caf%C3%A9'], ['/100%', '/100%25'], ['/a:b', '/a:b'], ['/a b', '/a%20b'], ['/:user-id', '/1'], ['/:größe', '/1'], ['/files/*/', '/files/a']]) {
+    assert.deepEqual(await router([GET(path, home)])({ method: 'GET', path: wanted }), home(), path)
+  }
+})
+
+test('routes explain handlers that were already called', () => {
+  explains(() => GET('/a', home()), /but I got a response/, /already called/)
+  explains(() => GET('/a', Promise.resolve()), /but I got a promise/, /already called/)
+  explains(() => GET('/a', undefined), /Is the handler imported/)
+  explains(() => GET('/a', 'home'), /the string "home"/)
+})
+
+test('response helpers notice a missing await', () => {
+  explains(() => withHeaders({ a: 'b' }, Promise.resolve(home())), /got a promise/, /await missing/)
+  explains(() => json(200, Promise.resolve({})), /promise/, /await missing/)
+  explains(() => send(200, Promise.resolve('')), /promise/, /await missing/)
+})
+
+test('response helpers explain values they can not use', () => {
+  explains(() => withHeaders('a', home()), /the string "a"/)
+  explains(() => withHeaders(new Headers({ a: 'b' }), home()), /Object\.fromEntries/)
+  explains(() => withHeaders([['a', 'b']], home()), /a list/)
+  explains(() => withHeaders({ a: 'b' }, undefined), /got undefined/)
+  explains(() => send('hello', 200), /the string "hello"/, /status comes first/)
+  explains(() => json(200, home), /turn a function into json/)
+  explains(() => json(200, Symbol('a')), /turn a symbol into json/)
+  explains(() => redirect('/login', 302), /the string "\/login"/, /status comes first/)
+  explains(() => redirect(302, new URL('http://a.b')), /url\.href/)
+  explains(() => send(200, 'a'.repeat(1)) && send('a'.repeat(500), ''), /"a{40}\.\.\."/)
+})
+
+test('withBody() explains missing options right away', () => {
+  explains(() => withBody(home), /options for withBody, but I got a function/, /use \{\}/)
+  explains(() => withBody(null, home), /got null/)
+  explains(() => withBody({}, undefined), /handler for withBody/)
+  explains(() => withBody({ limit: '1mb' }), /the string "1mb"/)
+})
+
+test('serveStatic() explains a missing folder', () => {
+  explains(() => serveStatic({ root: 'no-such-folder' }), /does not exist: .*no-such-folder/, /folder you run node in/)
+})
+
+test('listen() explains a missing app or options', async () => {
+  const cases = [
+    [[{ port: 0 }], /need an app .* got undefined/],
+    [[{ port: 0 }, [GET('/', home)]], /go through router first/],
+    [[router([]), { port: 0 }], /options come first/],
+    [[3000, router([])], /listen\({ port: 3000 }, app\)/],
+    [[null, router([])], /got null/],
+    [[{ port: 0, onError: 'oops' }, router([])], /function for onError/]
+  ]
+
+  for (const [args, pattern] of cases) {
+    await assert.rejects(listen(...args), { name: 'TypeError', message: pattern })
+  }
+
+  explains(() => toListener(undefined), /need an app/)
+})
+
+test('users never see the explanation, only the developer does', async t => {
+  const log = t.mock.method(console, 'error', () => {})
+  const { url, close } = await listen({ port: 0 }, router([GET('/users/:id', () => {})]))
+
+  t.after(() => close())
+
+  const res = await fetch(`${url}/users/1?token=secret`)
+
+  assert.equal(res.status, 500)
+  assert.doesNotMatch(await res.text(), /handler|Hint|return/)
+
+  const logged = String(log.mock.calls[0].arguments[0])
+
+  assert.match(logged, /The handler for GET \/users\/1 has to return a response, but it returned undefined/)
+  assert.match(logged, /return missing/)
+  assert.doesNotMatch(logged, /secret/)
+})
+
+test('onError has to return a response as well', async t => {
+  const log = t.mock.method(console, 'error', () => {})
+  const { url, close } = await listen({ port: 0, onError: () => {} }, () => { throw new Error('oops') })
+
+  t.after(() => close())
+
+  assert.equal((await fetch(url)).status, 500)
+  assert.match(String(log.mock.calls[0].arguments[0]), /onError for GET \/ has to return a response/)
+})

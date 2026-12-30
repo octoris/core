@@ -121,7 +121,7 @@ test('listen() reports handlers that do not return a response', async t => {
   })
 
   assert.match(await (await fetch(`${url}/curried`)).text(), /missing an argument/)
-  assert.match(await (await fetch(`${url}/nothing`)).text(), /must return a response/)
+  assert.match(await (await fetch(`${url}/nothing`)).text(), /The handler for GET \/nothing has to return a response, but it returned undefined/)
 })
 
 test('listen() survives streams that failed before they were sent', async t => {
@@ -171,7 +171,8 @@ test('listen() answers with an error when a stream was already used up', async t
   })], { onError: error => send(500, error.message) })
   const res = await fetch(url, { signal: AbortSignal.timeout(2000) })
 
-  assert.deepEqual([res.status, await res.text()], [500, 'The stream of a response was already closed'])
+  assert.equal(res.status, 500)
+  assert.match(await res.text(), /already closed/)
 })
 
 test('listen() closes a stream when the user left before it was sent', async t => {

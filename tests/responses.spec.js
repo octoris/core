@@ -26,7 +26,7 @@ test('send() leaves out the content type when there is nothing to send', () => {
 
 test('send() throws on a body it can not send', () => {
   for (const body of [{ a: 1 }, 42, null, undefined]) {
-    assert.throws(() => send(200, body), { name: 'TypeError', message: /use json/ })
+    assert.throws(() => send(200, body), { name: 'TypeError', message: /Use json/ })
   }
 })
 
@@ -69,8 +69,8 @@ test('redirect() does not let a url add extra headers', () => {
 })
 
 test('redirect() throws on a status or url that can not redirect', () => {
-  assert.throws(() => redirect(200, '/'), { name: 'TypeError', message: /redirect status/ })
-  assert.throws(() => redirect(302, undefined), { name: 'TypeError', message: /redirect url/ })
+  assert.throws(() => redirect(200, '/'), { name: 'TypeError', message: /status that redirects/ })
+  assert.throws(() => redirect(302, undefined), { name: 'TypeError', message: /url to redirect to/ })
 })
 
 test('withHeaders(headers, response) adds and replaces headers in any case', () => {

@@ -111,14 +111,14 @@ function conflict (...routes) {
 }
 
 test('buildTree() throws on routes that conflict', () => {
-  assert.throws(conflict(GET('/a', to('')), GET('/a/', to(''))), /GET \/a\/ conflicts with GET \/a/)
-  assert.throws(conflict(GET('/:id', to('')), GET('/:name', to(''))), /conflicts/)
-  assert.throws(conflict(GET('/*', to('')), GET('/*', to(''))), /conflicts/)
+  assert.throws(conflict(GET('/a', to('')), GET('/a/', to(''))), /GET \/a\/ and GET \/a match the same requests/)
+  assert.throws(conflict(GET('/:id', to('')), GET('/:name', to(''))), /same requests/)
+  assert.throws(conflict(GET('/*', to('')), GET('/*', to(''))), /same requests/)
   assert.doesNotThrow(conflict(GET('/a', to('')), POST('/a', to(''))))
 })
 
 test('buildTree() throws on paths that can not work', () => {
-  assert.throws(() => buildTree([GET('/*/a', to(''))]), /can only use \* at the end/)
-  assert.throws(() => buildTree([GET('/:', to(''))]), /param without a name/)
+  assert.throws(() => buildTree([GET('/*/a', to(''))]), /has to come last/)
+  assert.throws(() => buildTree([GET('/:', to(''))]), /without a name/)
   assert.throws(() => buildTree([GET('/:id/:id', to(''))]), /same param name/)
 })

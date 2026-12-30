@@ -211,9 +211,9 @@ test('serveStatic() answers HEAD with the size of the file', async () => {
 })
 
 test('serveStatic() throws early when used wrong', async () => {
-  assert.throws(() => serveStatic(), { name: 'TypeError', message: /needs a root folder/ })
-  assert.throws(() => serveStatic({ root: path.join(root, 'nope') }), { code: 'ENOENT' })
+  assert.throws(() => serveStatic(), { name: 'TypeError', message: /need a root folder/ })
+  assert.throws(() => serveStatic({ root: path.join(root, 'nope') }), { message: /does not exist: .*nope/ })
   assert.throws(() => serveStatic({ root: path.join(root, 'index.html') }), { message: /not a folder/ })
   assert.throws(() => serveStatic({ root, maxAge: '1d' }), { message: /whole number of seconds/ })
-  await assert.rejects(serveStatic({ root })({ path: '/a', params: {} }), { message: /ends in \*/ })
+  await assert.rejects(serveStatic({ root })({ path: '/a', params: {} }), { message: /does not end in/ })
 })

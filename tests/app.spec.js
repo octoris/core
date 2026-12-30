@@ -5,7 +5,7 @@ import { json, withHeaders } from '../lib/responses.js'
 import { GET, POST, group } from '../lib/routes.js'
 
 const app = router([
-  ...group('/users', [
+  group('/users', [
     GET('/', () => json(200, ['a'])),
     GET('/:id', async ({ params }) => json(200, params))
   ]),
