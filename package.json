@@ -7,24 +7,11 @@
     "test": "node --test \"tests/**/*.js\"",
     "lint:fix": "eslint . --fix",
     "lint": "eslint .",
-    "local:cov": "nyc --reporter=html npm test",
-    "test:cov": "nyc npm test",
-    "check-cov": "nyc check-coverage --lines 85 --functions 90 --branches 85",
-    "report": "nyc report --reporter=text-lcov > coverage.lcov",
+    "test:cov": "node --test --experimental-test-coverage --test-coverage-include=\"lib/**\" --test-coverage-exclude=\"lib/_internals/**\" --test-coverage-lines=85 --test-coverage-functions=90 --test-coverage-branches=85 \"tests/**/*.js\"",
     "html": "node examples/simple-html/index.js",
     "ac": "git add . && npx git-cz",
     "commit": "npx git-cz",
     "release": "npx standard-version"
-  },
-  "nyc": {
-    "include": [
-      "lib/**"
-    ],
-    "exclude": [
-      "tests/**",
-      "lib/_internals",
-      "dist/**"
-    ]
   },
   "directories": {
     "lib": "lib"
@@ -47,8 +34,7 @@
   "homepage": "https://octoris.gitbook.io/octoris/",
   "devDependencies": {
     "eslint": "10.17.0",
-    "neostandard": "0.14.2",
-    "nyc": "18.0.0"
+    "neostandard": "0.14.2"
   },
   "dependencies": {
     "encodeurl": "3.0.1",

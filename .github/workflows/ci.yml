@@ -26,8 +26,5 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Test with coverage
+      - name: Test and check coverage
         run: npm run test:cov
-
-      - name: Check coverage thresholds
-        run: npm run check-cov
