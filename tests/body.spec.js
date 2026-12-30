@@ -1,0 +1,153 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import http from 'node:http'
+import { GET, POST, json, listen, router, send, withBody } from 'octoris'
+
+function echo ({ body }) {
+  return json(200, { type: typeof body, body })
+}
+
+// Starts a server for a handler and gives back a function that posts to it
+async function start (t, handler, options) {
+  const { url, close } = await listen({ port: 0, ...options }, handler)
+
+  t.after(close)
+
+  return (body, type, headers = {}) => fetch(url, {
+    method: 'POST',
+    body,
+    headers: { ...(type && { 'content-type': type }), ...headers }
+  })
+}
+
+test('withBody() reads json', async t => {
+  const post = await start(t, withBody({}, echo))
+
+  for (const type of ['application/json', 'Application/JSON; charset=UTF-8', 'application/vnd.api+json']) {
+    assert.deepEqual(await (await post('{"name":"é🎉"}', type)).json(), { type: 'object', body: { name: 'é🎉' } })
+  }
+})
+
+test('withBody() reads forms without losing fields', async t => {
+  const post = await start(t, withBody({}, echo))
+  const res = await post('a=1&a=2&b=c+d%21', 'application/x-www-form-urlencoded')
+
+  assert.deepEqual((await res.json()).body, { a: ['1', '2'], b: 'c d!' })
+
+  const many = Array.from({ length: 1500 }, (_, i) => `f${i}=x`).join('&')
+  const { body } = await (await post(many, 'application/x-www-form-urlencoded')).json()
+
+  assert.equal(Object.keys(body).length, 1500)
+})
+
+test('withBody() reads plain text', async t => {
+  const post = await start(t, withBody({}, echo))
+
+  assert.deepEqual(await (await post('hello', 'text/plain')).json(), { type: 'string', body: 'hello' })
+})
+
+test('withBody() gives undefined when nothing was sent', async t => {
+  const post = await start(t, withBody({}, echo))
+
+  assert.deepEqual(await (await post()).json(), { type: 'undefined' })
+})
+
+test('withBody() answers with a 400 when the body is broken', async t => {
+  const post = await start(t, withBody({}, echo))
+
+  assert.equal((await post('{"a":', 'application/json')).status, 400)
+  assert.equal((await post(Buffer.from([0x22, 0xff, 0x22]), 'application/json')).status, 400)
+})
+
+test('withBody() answers with a 415 for bodies it can not read', async t => {
+  const post = await start(t, withBody({}, echo))
+
+  assert.equal((await post('<a/>', 'application/xml')).status, 415)
+  assert.equal((await post(Buffer.from('a'))).status, 415)
+  assert.equal((await post('a', 'text/plain; charset=utf-16')).status, 415)
+  assert.equal((await post('{}', 'application/json', { 'content-encoding': 'gzip' })).status, 415)
+})
+
+test('withBody() accepts a body of exactly the limit and answers a larger one with a 413', async t => {
+  const post = await start(t, withBody({ limit: 5 }, echo))
+
+  assert.equal((await post('12345', 'text/plain')).status, 200)
+  assert.equal((await post('123456', 'text/plain')).status, 413)
+})
+
+test('withBody() stops an upload that never ends', async t => {
+  const { url, close } = await listen({ port: 0 }, withBody({ limit: 1000 }, echo))
+
+  t.after(close)
+
+  const req = http.request(url, { method: 'POST', headers: { 'content-type': 'text/plain' } })
+  const timer = setInterval(() => req.write('x'.repeat(500)), 1)
+
+  t.after(() => clearInterval(timer))
+  // Writing to a connection that is being closed is expected to fail
+  req.on('error', () => {})
+
+  const closed = once(req, 'close')
+  const [res] = await once(req, 'response')
+
+  assert.equal(res.statusCode, 413)
+  res.resume()
+  await closed
+})
+
+test('withBody() leaves multipart requests for other middleware', async t => {
+  const post = await start(t, withBody({}, request => send(200, String('body' in request))))
+  const form = new FormData()
+
+  form.set('a', '1')
+
+  assert.equal(await (await post(form)).text(), 'false')
+})
+
+test('withBody() can be used on the app and a route together', async t => {
+  const app = router([GET('/', echo), POST('/', withBody({}, echo))])
+  const post = await start(t, withBody({}, app))
+
+  assert.deepEqual((await (await post('[1]', 'application/json')).json()).body, [1])
+})
+
+test('withBody() stays quiet when the user leaves during an upload', async t => {
+  const errors = []
+  const { url, server, close } = await listen({
+    port: 0,
+    onError: error => {
+      errors.push(error)
+
+      return send(500, '')
+    }
+  }, withBody({}, echo))
+
+  t.after(close)
+
+  const req = http.request(url, { method: 'POST', headers: { 'content-type': 'text/plain' } })
+
+  req.on('error', () => {})
+  req.write('start')
+
+  const [, res] = await once(server, 'request')
+  const closed = once(res, 'close')
+
+  req.destroy()
+  await closed
+  await new Promise(resolve => setImmediate(resolve))
+
+  assert.deepEqual(errors, [])
+})
+
+test('withBody() lets tests pass in their own body', async () => {
+  const app = withBody({}, router([POST('/', echo)]))
+
+  assert.deepEqual(await app({ method: 'POST', path: '/', body: { a: 1 } }), json(200, { type: 'object', body: { a: 1 } }))
+})
+
+test('withBody() is curried and throws early when used wrong', () => {
+  assert.equal(typeof withBody({ limit: 10 })(echo), 'function')
+  assert.throws(() => withBody({ limit: '1mb' }, echo), { name: 'TypeError', message: /whole number of bytes/ })
+  assert.throws(() => withBody(echo)({}), { name: 'TypeError', message: /options first/ })
+})
