@@ -4,10 +4,10 @@
   "description": "A functional and friendly node http framework",
   "main": "lib/index.js",
   "scripts": {
-    "test": "node --test \"tests/**/*.js\"",
+    "test": "node --test \"tests/**/*.spec.js\"",
     "lint:fix": "eslint . --fix",
     "lint": "eslint .",
-    "test:cov": "node --test --experimental-test-coverage --test-coverage-include=\"lib/**\" --test-coverage-exclude=\"lib/_internals/**\" --test-coverage-lines=85 --test-coverage-functions=90 --test-coverage-branches=85 \"tests/**/*.js\"",
+    "test:cov": "node --test --experimental-test-coverage --test-coverage-include=\"lib/**\" --test-coverage-exclude=\"lib/_internals/**\" --test-coverage-lines=85 --test-coverage-functions=90 --test-coverage-branches=85 \"tests/**/*.spec.js\"",
     "html": "node examples/simple-html/index.js",
     "ac": "git add . && npx git-cz",
     "commit": "npx git-cz",
