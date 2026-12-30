@@ -6,6 +6,7 @@
     "test": "node --test \"tests/**/*.spec.js\"",
     "test:types": "npm run build:types && tsc -p tests",
     "docs": "jsdoc -c jsdoc.json",
+    "docs:serve": "npm run docs && node scripts/serve-docs.js",
     "build:types": "tsc",
     "prepack": "npm run build:types",
     "lint:fix": "eslint . --fix",
