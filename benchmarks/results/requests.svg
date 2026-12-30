@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img">
+  <title>Server time per request</title>
+  <style>
+  text { font: 13px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #191919 }
+  .surface { fill: #ffffff }
+  .title { font-size: 17px; font-weight: 600 }
+  .group { font-weight: 600 }
+  .muted { fill: #666666 }
+  .bar { fill: #a8a8a8 }
+  .main { fill: #257de0 }
+  .axis { stroke: #d4d4d4 }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #efefef }
+    .surface { fill: #191919 }
+    .muted { fill: #9c9c9c }
+    .bar { fill: #6e6e6e }
+    .main { fill: #338ced }
+    .axis { stroke: #444444 }
+  }
+  </style>
+  <rect class="surface" width="720" height="420" rx="8"/>
+  <text class="title" x="24" y="32">Server time per request</text>
+  <text class="muted" x="24" y="52">CPU time in µs, lower is better · Node.js 24.21.0 · 2026-12-30</text>
+  <text class="group" x="112" y="90">GET / (text)</text>
+  <text class="muted" x="102" y="118" text-anchor="end">node</text>
+  <path class="bar" d="M112 106h247.4q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="371.4" y="118">19.2</text>
+  <text class="group" x="102" y="140" text-anchor="end">octoris</text>
+  <path class="main" d="M112 128h268.4q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="group" x="392.4" y="140">20.8</text>
+  <text class="muted" x="102" y="162" text-anchor="end">fastify</text>
+  <path class="bar" d="M112 150h247.4q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="371.4" y="162">19.2</text>
+  <path class="axis" d="M112 103V169"/>
+  <text class="group" x="112" y="200">GET /users/:id (json)</text>
+  <text class="muted" x="102" y="228" text-anchor="end">node</text>
+  <path class="bar" d="M112 216h267.1q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="391.1" y="228">20.7</text>
+  <text class="group" x="102" y="250" text-anchor="end">octoris</text>
+  <path class="main" d="M112 238h326.0q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="group" x="450.0" y="250">25.2</text>
+  <text class="muted" x="102" y="272" text-anchor="end">fastify</text>
+  <path class="bar" d="M112 260h293.2q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="417.2" y="272">22.7</text>
+  <path class="axis" d="M112 213V279"/>
+  <text class="group" x="112" y="310">POST /users (json)</text>
+  <text class="muted" x="102" y="338" text-anchor="end">node</text>
+  <path class="bar" d="M112 326h449.1q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="573.1" y="338">34.6</text>
+  <text class="group" x="102" y="360" text-anchor="end">octoris</text>
+  <path class="main" d="M112 348h508.0q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="group" x="632.0" y="360">39.1</text>
+  <text class="muted" x="102" y="382" text-anchor="end">fastify</text>
+  <path class="bar" d="M112 370h432.1q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="556.1" y="382">33.3</text>
+  <path class="axis" d="M112 323V389"/>
+</svg>

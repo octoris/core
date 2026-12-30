@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import { fork } from 'node:child_process'
 import { once } from 'node:events'
 import autocannon from 'autocannon'
+import { saveBars } from './chart.js'
 
 const names = ['node', 'octoris', 'fastify']
-const rounds = 3
-const seconds = 2
+const rounds = 5
+const seconds = 1
 const user = JSON.stringify({ name: 'jim', email: 'jim@example.com', tags: ['a', 'b', 'c'] })
 
 const cases = [
@@ -42,9 +43,9 @@ async function readCpu ({ child }) {
   return cpu
 }
 
-async function measure (server, { path, request }, duration) {
+async function measure (server, { path, request }) {
   const before = await readCpu(server)
-  const result = await autocannon({ url: server.url + path, connections: 50, workers: 2, duration, ...request })
+  const result = await autocannon({ url: server.url + path, connections: 50, workers: 2, duration: seconds, ...request })
   const cpu = await readCpu(server) - before
   const total = result['2xx']
 
@@ -69,6 +70,7 @@ if (!picked.length) {
   throw new Error(`No case matches "${wanted}", pick from: ${cases.map(({ title }) => title).join(', ')}`)
 }
 
+const groups = []
 const servers = await Promise.all(names.map(startServer))
 
 try {
@@ -77,16 +79,20 @@ try {
 
     for (const server of servers) {
       await check(server, item)
-      await measure(server, item, 1)
+      await measure(server, item)
     }
 
     // Taking turns keeps a busy moment on the computer from hurting just one server
     for (let round = 0; round < rounds; round++) {
       for (const server of servers) {
-        results.get(server.name).push(await measure(server, item, seconds))
+        results.get(server.name).push(await measure(server, item))
       }
     }
 
+    groups.push({
+      title: item.title,
+      bars: names.map(name => ({ name, value: Number(median(results.get(name).map(({ cpu }) => cpu)).toFixed(1)) }))
+    })
     console.log(`\n${item.title}`)
     console.table(Object.fromEntries(names.map(name => {
       const cpu = results.get(name).map(result => result.cpu)
@@ -100,4 +106,14 @@ try {
   }
 } finally {
   servers.forEach(({ child }) => child.kill())
+}
+
+// Only a full run is saved, so that every bar in the graph was measured together
+if (picked.length === cases.length) {
+  await saveBars('requests', {
+    title: 'Server time per request',
+    subtitle: 'CPU time in µs, lower is better',
+    highlight: 'octoris',
+    groups
+  })
 }

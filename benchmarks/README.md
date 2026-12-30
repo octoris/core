@@ -2,16 +2,23 @@
 
 Compares Octoris with plain Node.js and [Fastify](https://fastify.dev). This folder has its own dependencies, and is not part of the published package.
 
+![Server time per request](results/requests.svg)
+
+![Time to find a route](results/router.svg)
+
 ## Running them
 
 ```sh
 cd benchmarks
 npm install
-npm run requests
-npm run router
+npm run all
 ```
 
-`npm run requests` takes about a minute. Run just one case with a part of its title, like `npm run requests -- post`.
+That takes a bit over a minute, prints the results and draws the graphs above again. Commit the files in `results` to keep the new ones.
+
+You can also run `npm run requests` or `npm run router` by itself.
+
+For a quick check, run one case with a part of its title, like `npm run requests -- post`. That does not change the graph, so every bar in it always comes from the same run.
 
 They always use the code in `lib`, so you can switch branches and run them again to compare. Close other programs first, and don't run two benchmarks at the same time.
 

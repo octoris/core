@@ -1,6 +1,7 @@
 import findMyWay from 'find-my-way'
 import { GET } from '../lib/routes.js'
 import { buildTree, match } from '../lib/tree.js'
+import { saveBars } from './chart.js'
 
 const lookups = 500_000
 const rounds = 7
@@ -48,10 +49,22 @@ function measure (find, path) {
   return Math.round(times[Math.floor(rounds / 2)])
 }
 
+const groups = Object.entries(cases).map(([title, path]) => ({
+  title,
+  bars: Object.entries(routers).map(([name, find]) => ({ name, value: measure(find, path) }))
+}))
+
 console.log(`Nanoseconds per lookup, ${paths.length} routes`)
-console.table(Object.fromEntries(Object.entries(cases).map(([title, path]) =>
-  [title, Object.fromEntries(Object.entries(routers).map(([name, find]) => [name, measure(find, path)]))])))
+console.table(Object.fromEntries(groups.map(({ title, bars }) =>
+  [title, Object.fromEntries(bars.map(({ name, value }) => [name, value]))])))
 
 if (last === undefined) {
   throw new Error('Nothing was measured')
 }
+
+await saveBars('router', {
+  title: `Time to find one of ${paths.length} routes`,
+  subtitle: 'Nanoseconds, lower is better',
+  highlight: 'octoris',
+  groups
+})

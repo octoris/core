@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "requests": "node requests.js",
-    "router": "node router.js"
+    "router": "node router.js",
+    "all": "npm run requests && npm run router"
   },
   "dependencies": {
     "autocannon": "9.0.0",
