@@ -86,7 +86,23 @@ Exact paths win over params, and params win over `*`, regardless of the order yo
 Handlers get a plain object, and can be async:
 
 - `method`, `path`, `params`, `query` and `headers`
-- `raw`: the Node.js request, for things like reading the body
+- `raw`: the Node.js request
+
+### Request bodies
+
+Wrap a handler in `withBody` to get a `body` on the request. It works on one route, or on your whole app:
+
+```js
+function createUser ({ body }) {
+  return json(201, { name: body.name })
+}
+
+POST('/users', withBody({}, createUser))
+
+listen({ port: 3000 }, withBody({ limit: 10_000 }, app))
+```
+
+JSON, url encoded forms and plain text are supported, picked by the content type. The `limit` is in bytes and is 1 MB by default. When a body can't be used, the user gets a 400, 413 or 415 and your handler does not run.
 
 ### Responses
 

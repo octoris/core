@@ -9,7 +9,8 @@ This guide shows what changed and what to use instead.
 - Octoris now needs Node.js 24 or newer
 - Octoris is an ES module. `import` is recommended, but `require('octoris')` still works
 - You can only import from `octoris` itself, not from files inside of it
-- `@octoris/body-parser`, `@octoris/multipart` and `@octoris/static` were made for 0.4 and do not work with the new api yet
+- `@octoris/body-parser` is now [built in](#request-bodies)
+- `@octoris/multipart` and `@octoris/static` were made for 0.4 and do not work with the new api yet
 
 ## The same app, before and after
 
@@ -160,6 +161,25 @@ listen({ port: 3000 }, requireToken(app))
 ```
 
 A list like `[first, second]` becomes `first(second(app))`.
+
+## Request bodies
+
+`withBody` replaces `json` and `form` from `@octoris/body-parser`. One function handles both, along with plain text, by looking at the content type:
+
+```js
+// Before
+composeRoutes({}, routes, [json({ limit: '1mb' })])
+
+// After
+withBody({ limit: 1_000_000 }, router(routes))
+```
+
+- The `limit` is a number of bytes, and is 1 MB for every type. Forms used to be limited to 56 KB
+- `body` is `undefined` when nothing was sent, instead of an empty object
+- JSON can be any value, like `strict: false` before. Check that you got an object if you need one
+- Forms no longer turn `a[b]=1` into nested objects, the field is just named `a[b]`
+- Compressed bodies are not supported and get a 415
+- Broken or oversized bodies get a 400 or 413 instead of a 500
 
 ## Logging and errors
 
