@@ -5,14 +5,13 @@
   "main": "lib/index.js",
   "scripts": {
     "test": "tape tests/*.js | tap-on",
-    "lint:fix": "standard --fix lib/**/*.js",
-    "lint": "standard lib/**/*.js",
+    "lint:fix": "eslint . --fix",
+    "lint": "eslint .",
     "local:cov": "nyc --reporter=html npm test",
     "test:cov": "nyc npm test",
     "check-cov": "nyc check-coverage --lines 85 --functions 90 --branches 85",
     "report": "nyc report --reporter=text-lcov > coverage.lcov",
     "html": "node examples/simple-html/index.js",
-    "clean": "rimraf ./*.js",
     "ac": "git add . && npx git-cz",
     "commit": "npx git-cz",
     "release": "npx standard-version"
@@ -40,11 +39,6 @@
     "framework",
     "node"
   ],
-  "standard": {
-    "ignore": [
-      "dist/*"
-    ]
-  },
   "author": "Dustin Hershman <dustinh17@gmail.com>",
   "license": "MIT",
   "bugs": {
@@ -52,18 +46,20 @@
   },
   "homepage": "https://octoris.gitbook.io/octoris/",
   "devDependencies": {
-    "nyc": "15.1.0",
-    "rimraf": "3.0.2",
-    "standard": "16.0.4",
-    "tap-on": "^0.3.1",
-    "tape": "5.5.2"
+    "eslint": "10.17.0",
+    "neostandard": "0.14.2",
+    "nyc": "18.0.0",
+    "tap-on": "1.0.0",
+    "tape": "5.12.0"
   },
   "dependencies": {
-    "encodeurl": "1.0.2",
-    "kyanite": "1.6.2",
-    "light-my-request": "4.9.0",
-    "pino": "7.9.2",
-    "safe-buffer": "5.2.1",
+    "encodeurl": "3.0.1",
+    "kyanite": "4.0.0",
+    "light-my-request": "7.0.3",
+    "pino": "10.4.0",
     "uri-js": "4.4.1"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }
