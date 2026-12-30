@@ -112,6 +112,8 @@ GET('/files/*', serveStatic({ root: 'public' }))
 
 Folders are answered with their `index.html`, while anything trying to reach outside of root cannot
 
+Browser caching and partial downloads, like skipping around in a video, work without any setup.
+
 - `root`: the folder to serve. A relative path starts from where you run your app
 - `maxAge`: how many seconds browsers can use a file without checking for a new one, 0 by default
 - `dotfiles`: set to `true` to serve files that start with a dot, like `.well-known`
