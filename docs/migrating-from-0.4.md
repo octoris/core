@@ -1,0 +1,210 @@
+# Migrating from 0.4
+
+The api was redesigned around one idea: routes, requests and responses are plain data, and everything else is a function because we love functions here.
+
+This guide shows what changed and what to use instead.
+
+## Before you start
+
+- Octoris now needs Node.js 24 or newer
+- Octoris is an ES module. `import` is recommended, but `require('octoris')` still works
+- You can only import from `octoris` itself, not from files inside of it
+- `@octoris/body-parser`, `@octoris/multipart` and `@octoris/static` were made for 0.4 and do not work with the new api yet
+
+## The same app, before and after
+
+Before:
+
+```js
+const { listen, router, response, methods } = require('octoris')
+const { composeRoutes, route, fixed, param } = router
+const { send, json } = response
+const { GET } = methods
+
+function addUser (ctx) {
+  ctx.user = 'jim'
+
+  return ctx
+}
+
+function home (ctx) {
+  return send(200, `Hello ${ctx.user}!`)
+}
+
+function getUser (ctx) {
+  return json(200, JSON.stringify({ id: ctx.params.id }))
+}
+
+const homeRoute = route([fixed('/')], [GET(home)])
+const userRoute = route([fixed('users'), param('id')], [GET(getUser)])
+
+const app = composeRoutes({ logger: false }, [homeRoute, userRoute], [addUser])
+
+listen({ port: 3000 }, app)
+  .then(addr => console.log(`Server listening on ${addr}`))
+  .catch(console.error)
+```
+
+After:
+
+```js
+import { GET, json, listen, router, send } from 'octoris'
+
+function withUser (handler) {
+  return request => handler({ ...request, user: 'jim' })
+}
+
+function home ({ user }) {
+  return send(200, `Hello ${user}!`)
+}
+
+function getUser ({ params }) {
+  return json(200, { id: params.id })
+}
+
+const app = router([
+  GET('/', home),
+  GET('/users/:id', getUser)
+])
+
+const { url } = await listen({ port: 3000 }, withUser(app))
+
+console.log(`Server listening on ${url}`)
+```
+
+## Watch out for these
+
+These changes are easy to miss because the function names stayed the same:
+
+- **`json` turns data into a string for you.** Remove your own `JSON.stringify` calls, or the data gets encoded twice
+- **`redirect` takes a status first.** `redirect('/login', '')` is now `redirect(302, '/login')`
+- **`listen` gives back an object.** Use `const { url, server, close } = await listen(...)` instead of an address string
+- **`send` is stricter.** The status has to be a number, and the body has to be a string, bytes or a stream
+- **Only strings are sent as html.** Read html files as text with `readFile(file, 'utf8')`, or set the content type with `withHeaders`
+
+## Routes
+
+| 0.4 | Now |
+|---|---|
+| `route([fixed('users')], [GET(list)])` | `GET('/users', list)` |
+| `route([fixed('users'), param('id')], [GET(one)])` | `GET('/users/:id', one)` |
+| `route(['users'], [GET(list), POST(create)])` | `GET('/users', list)`, `POST('/users', create)` |
+| `route([all()], [GET(notFound)])` | `GET('/*', notFound)` |
+| `concatRoutes([root], routes)` | `group('/root', routes)` |
+| `composeRoutes(options, routes, middleware)` | `router(routes)` |
+
+`group` gives back a list, so spread it next to your other routes:
+
+```js
+const app = router([
+  GET('/', home),
+  ...group('/users', [
+    GET('/', listUsers),
+    GET('/:id', getUser)
+  ])
+])
+```
+
+`CONNECT` was removed, because Node.js never sends those requests to a normal handler.
+
+## Handlers
+
+Handlers get a `request` instead of a `ctx`, and return a response instead of writing to one.
+
+| 0.4 | Now |
+|---|---|
+| `ctx.request` | `request.raw` |
+| `ctx.request.method` | `request.method` |
+| `ctx.request.headers` | `request.headers` |
+| `ctx.pathName` | `request.path` |
+| `ctx.fullPath` | `request.raw.url` |
+| `ctx.params` | `request.params`, now url decoded |
+| `ctx.query` | `request.query` |
+| `ctx.search`, `ctx.urlSearchParams` | Use `request.query`, or read `request.raw.url` |
+| `ctx.hash` | Removed, browsers never send it |
+| `ctx.logger` | Removed to allow you to use your own logger |
+| `ctx.response` | Removed, return a response |
+
+Headers are part of the response you return:
+
+```js
+function report () {
+  return withHeaders({ 'Content-Type': 'text/csv' }, send(200, 'a,b,c'))
+}
+```
+
+## Middleware
+
+Middleware used to take a `ctx` and return it. Now it takes a handler and returns a new one, which means it can also answer early or change the response:
+
+```js
+function requireToken (handler) {
+  return request => request.headers['x-token']
+    ? handler(request)
+    : json(401, { error: 'Missing token' })
+}
+```
+
+The three places middleware could go are now all the same thing, wrapping a handler:
+
+```js
+// One route
+GET('/account', requireToken(account))
+
+// A list of routes, they are plain data so you can map over them
+const admin = group('/admin', routes)
+  .map(route => ({ ...route, handler: requireToken(route.handler) }))
+
+// The whole app
+listen({ port: 3000 }, requireToken(app))
+```
+
+A list like `[first, second]` becomes `first(second(app))`.
+
+## Logging and errors
+
+The `logger` option is gone. Wrap your app to log requests with any logger you like:
+
+```js
+function withLogging (handler) {
+  return async request => {
+    const response = await handler(request)
+
+    console.log(request.method, request.path, response.status)
+
+    return response
+  }
+}
+```
+
+Errors are printed and answered with a 500. Pass `onError` to `listen` to report them somewhere else, or to pick the response yourself:
+
+```js
+listen({
+  port: 3000,
+  onError: (error, request) => {
+    console.error(request.path, error)
+
+    return json(500, { error: 'Something went wrong' })
+  }
+}, app)
+```
+
+## Testing
+
+`debug.inject` is gone, call your app instead:
+
+```js
+const response = await app({ method: 'GET', path: '/users/1' })
+```
+
+`debug.toPairs`, `debug.convertMap` and everything in `utils` were for working with route Maps. Routes are plain objects now, so there is nothing to replace them with.
+
+## Behavior that changed
+
+- Routes that share the start of a path no longer overwrite each other
+- Exact paths win over params, and params win over `*`, no matter the order
+- Two routes for the same method and path throw an error when the app starts
+- A path that exists but not for that method gets a 405 instead of a 500
+- `/users/` and `/users` are the same route
+- `GET` routes also answer `HEAD` requests

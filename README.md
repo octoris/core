@@ -79,7 +79,7 @@ console.log(`Server listening on ${url}`)
 | `/users/:id` | `/users/1` | `{ id: '1' }` |
 | `/files/*` | `/files/a/b.txt` | `{ '*': 'a/b.txt' }` |
 
-Exact paths win over params, and params win over `*`, no matter the order you list them in. Routes that conflict throw an error when your app starts.
+Exact paths win over params, and params win over `*`, regardless of the order you define them. Conflict throw an error when your app starts.
 
 ### Requests
 
@@ -101,7 +101,9 @@ Each of these returns `{ status, headers, body }`. They are also curried, so `co
 
 ### Middleware
 
-Middleware takes a handler and returns a new one. An app is a handler too, so the same function can wrap one route or all of them:
+Middleware takes a handler and returns a new one
+
+An app is a handler too, so the same function can wrap one route or all of them:
 
 ```js
 function withLogging (handler) {
@@ -141,6 +143,8 @@ const response = await app({ method: 'GET', path: '/users/1' })
 ## Documentation
 
 The [documentation site](https://octoris.gitbook.io/octoris) still covers Octoris 0.4, and will be updated for the api above.
+
+Coming from an older version? Read [migrating from 0.4](docs/migrating-from-0.4.md).
 
 ## Official Middleware
 
