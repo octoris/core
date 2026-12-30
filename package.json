@@ -31,7 +31,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dhershman1/octoris.git"
+    "url": "git+https://github.com/octoris/core.git"
   },
   "keywords": [
     "functional",
@@ -42,7 +42,7 @@
   "author": "Dustin Hershman <dustinh17@gmail.com>",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/dhershman1/octoris/issues"
+    "url": "https://github.com/octoris/core/issues"
   },
   "homepage": "https://octoris.gitbook.io/octoris/",
   "devDependencies": {

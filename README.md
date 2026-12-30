@@ -11,11 +11,11 @@
   <a href="https://npmjs.com/package/octoris">
     <img alt="License" src="https://img.shields.io/npm/l/octoris?style=flat-square" />
   </a>
-  <a href="https://app.circleci.com/github/dhershman1/octoris/pipelines">
-    <img alt="Build Status" src="https://img.shields.io/circleci/build/github/dhershman1/octoris/master?style=flat-square" />
+  <a href="https://app.circleci.com/github/octoris/core/pipelines">
+    <img alt="Build Status" src="https://img.shields.io/circleci/build/github/octoris/core/master?style=flat-square" />
   </a>
-  <a href="https://codecov.io/gh/dhershman1/octoris">
-    <img alt="Coverage Report" src="https://img.shields.io/codecov/c/github/dhershman1/octoris?style=flat-square" />
+  <a href="https://codecov.io/gh/octoris/core">
+    <img alt="Coverage Report" src="https://img.shields.io/codecov/c/github/octoris/core?style=flat-square" />
   </a>
 </p>
 
@@ -85,6 +85,6 @@ Here is a list of official released middleware for Octoris
 
 ## Contribute
 
-[Checkout the contribute file here](https://github.com/dhershman1/octoris/blob/master/.github/CONTRIBUTING.md)
+[Checkout the contribute file here](https://github.com/octoris/core/blob/master/.github/CONTRIBUTING.md)
 
 Please check this file regularly as it is **Subject to change** and **updated** as the project continues to develop and grow!
