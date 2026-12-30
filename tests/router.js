@@ -3,9 +3,11 @@ const router = require('../lib/router')
 const { GET } = require('../lib/methods')
 const { send } = require('../lib/response')
 
-const getter = GET(() => true)
-const home = router.route([router.fixed('home')], [GET(ctx => send(200, ctx))])
-const about = router.route([router.fixed('about')], [GET(() => Promise.resolve(() => true))], [() => true])
+const homeMethods = GET(ctx => send(200, ctx))
+const aboutMethods = GET(() => Promise.resolve(() => true))
+const aboutMiddleware = [() => true]
+const home = router.route([router.fixed('home')], [homeMethods])
+const about = router.route([router.fixed('about')], [aboutMethods], aboutMiddleware)
 
 const req = {
   url: 'http://example.com/home?q=foobar',
@@ -34,13 +36,14 @@ test('router.all()', t => {
 })
 
 test('router.route(routePath, methods, middleware)', t => {
-  const str = router.route(['string'], [GET(() => true)])
+  const strMethods = GET(() => true)
+  const str = router.route(['string'], [strMethods])
 
   t.same(home, new Map([
     ['home', new Map([
       ['name', 'home'],
       ['type', 'static'],
-      ['methods', new Map([['GET', getter]])],
+      ['methods', homeMethods],
       ['middleware', []]
     ])]
   ]))
@@ -48,15 +51,15 @@ test('router.route(routePath, methods, middleware)', t => {
     ['about', new Map([
       ['name', 'about'],
       ['type', 'static'],
-      ['methods', new Map([['GET', getter]])],
-      ['middleware', [() => true]]
+      ['methods', aboutMethods],
+      ['middleware', aboutMiddleware]
     ])]
   ]))
   t.same(str, new Map([
     ['string', new Map([
       ['name', 'string'],
       ['type', 'static'],
-      ['methods', new Map([['GET', getter]])],
+      ['methods', strMethods],
       ['middleware', []]
     ])]
   ]))
@@ -70,21 +73,21 @@ test('router.concatRoutes(root, routes)', t => {
     ['home', new Map([
       ['name', 'home'],
       ['type', 'static'],
-      ['methods', new Map([['GET', getter]])],
+      ['methods', homeMethods],
       ['middleware', []],
       ['about', new Map([
         ['name', 'about'],
         ['type', 'static'],
-        ['methods', new Map([['GET', getter]])],
-        ['middleware', [() => true]]
+        ['methods', aboutMethods],
+        ['middleware', aboutMiddleware]
       ])]
     ])]
   ]))
   t.same(result.get('home').get('about'), new Map([
     ['name', 'about'],
     ['type', 'static'],
-    ['methods', new Map([['GET', getter]])],
-    ['middleware', [() => true]]
+    ['methods', aboutMethods],
+    ['middleware', aboutMiddleware]
   ]))
   t.end()
 })
