@@ -10,7 +10,8 @@ This guide shows what changed and what to use instead.
 - Octoris is an ES module. `import` is recommended, but `require('octoris')` still works
 - You can only import from `octoris` itself, not from files inside of it
 - `@octoris/body-parser` is now [built in](#request-bodies)
-- `@octoris/multipart` and `@octoris/static` were made for 0.4 and do not work with the new api yet
+- `@octoris/static` is now [built in](#static-files). Please move away from the old package, it lets anyone read files outside of the public folder
+- `@octoris/multipart` was made for 0.4 and does not work with the new api yet
 
 ## The same app, before and after
 
@@ -180,6 +181,22 @@ withBody({ limit: 1_000_000 }, router(routes))
 - Forms no longer turn `a[b]=1` into nested objects, the field is just named `a[b]`
 - Compressed bodies are not supported and get a 415
 - Broken or oversized bodies get a 400 or 413 instead of a 500
+
+## Static files
+
+`serveStatic` replaces `@octoris/static`. It is a handler for a route now, instead of middleware for the whole app:
+
+```js
+// Before
+composeRoutes({}, routes, [serve('public')])
+
+// After
+GET('/public/*', serveStatic({ root: 'public' }))
+```
+
+- The route decides the url, so it no longer has to match the name of the folder
+- Missing files get a 404 instead of a 500
+- Files that start with a dot are hidden, unless you set `dotfiles: true`
 
 ## Logging and errors
 

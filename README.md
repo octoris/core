@@ -104,6 +104,18 @@ listen({ port: 3000 }, withBody({ limit: 10_000 }, app))
 
 JSON, url encoded forms and plain text are supported, picked by the content type. The `limit` is in bytes and is 1 MB by default. When a body can't be used, the user gets a 400, 413 or 415 and your handler does not run.
 
+### Static files
+
+```js
+GET('/files/*', serveStatic({ root: 'public' }))
+```
+
+Folders are answered with their `index.html`, while anything trying to reach outside of root cannot
+
+- `root`: the folder to serve. A relative path starts from where you run your app
+- `maxAge`: how many seconds browsers can use a file without checking for a new one, 0 by default
+- `dotfiles`: set to `true` to serve files that start with a dot, like `.well-known`
+
 ### Responses
 
 ```js
@@ -166,10 +178,8 @@ Coming from an older version? Read [migrating from 0.4](docs/migrating-from-0.4.
 
 Here is a list of official released middleware for Octoris
 
-> These were made for Octoris 0.4 and are being updated, they do not work with the api above yet.
+> This was made for Octoris 0.4 and is being updated, it does not work with the api above yet. Static files and body parsing are built in now.
 
-- [serve-static](https://github.com/octoris/serve-static)
-- [body-parser](https://github.com/octoris/body-parser)
 - [multipart](https://github.com/octoris/multipart)
 
 ## Contribute
