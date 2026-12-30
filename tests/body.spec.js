@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import http from 'node:http'
+import { text } from 'node:stream/consumers'
 import { GET, POST, json, listen, router, send, withBody } from 'octoris'
 
 function echo ({ body }) {
@@ -138,6 +139,27 @@ test('withBody() stays quiet when the user leaves during an upload', async t => 
   await new Promise(resolve => setImmediate(resolve))
 
   assert.deepEqual(errors, [])
+})
+
+test('withBody() still answers when something else already read the body', async t => {
+  function readFirst (handler) {
+    return async request => {
+      await text(request.raw)
+
+      return handler(request)
+    }
+  }
+
+  const post = await start(t, readFirst(withBody({}, echo)))
+
+  assert.equal((await post('{}', 'application/json')).status, 400)
+})
+
+test('withBody() reads bodies that arrive in many parts', async t => {
+  const post = await start(t, withBody({}, echo))
+  const long = 'é'.repeat(300_000)
+
+  assert.equal((await (await post(long, 'text/plain')).json()).body, long)
 })
 
 test('withBody() lets tests pass in their own body', async () => {
