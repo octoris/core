@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { createReadStream } from 'node:fs'
 import http from 'node:http'
 import { Readable } from 'node:stream'
 import { text } from 'node:stream/consumers'
@@ -121,6 +122,56 @@ test('listen() reports handlers that do not return a response', async t => {
 
   assert.match(await (await fetch(`${url}/curried`)).text(), /missing an argument/)
   assert.match(await (await fetch(`${url}/nothing`)).text(), /must return a response/)
+})
+
+test('listen() survives streams that failed before they were sent', async t => {
+  function broken () {
+    const stream = new Readable({ read () {} })
+
+    stream.destroy(new Error('disk on fire'))
+
+    return send(200, stream)
+  }
+
+  // Slow middleware gives the missing file time to fail before anything is written
+  async function missing () {
+    const response = send(200, createReadStream('/does/not/exist'))
+
+    await setTimeout(50)
+
+    return response
+  }
+
+  const errors = []
+  const url = await start(t, [GET('/broken', broken), GET('/missing', missing)], {
+    onError: error => {
+      errors.push(error.message)
+
+      return send(500, 'sorry')
+    }
+  })
+
+  for (const path of ['/broken', '/missing']) {
+    const res = await fetch(url + path)
+
+    assert.deepEqual([res.status, await res.text()], [500, 'sorry'], path)
+  }
+
+  assert.equal(errors[0], 'disk on fire')
+  assert.match(errors[1], /ENOENT/)
+})
+
+test('listen() answers with an error when a stream was already used up', async t => {
+  const url = await start(t, [GET('/', async () => {
+    const stream = Readable.from(['a'])
+
+    await text(stream)
+
+    return send(200, stream)
+  })], { onError: error => send(500, error.message) })
+  const res = await fetch(url, { signal: AbortSignal.timeout(2000) })
+
+  assert.deepEqual([res.status, await res.text()], [500, 'The stream of a response was already closed'])
 })
 
 test('listen() cuts the connection when a stream fails halfway', async t => {

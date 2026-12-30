@@ -91,7 +91,7 @@ export function drawBars ({ title, subtitle, highlight, groups }) {
 /**
  * Draws a chart and saves it in the results folder
  * @public
- * @sig saveBars : (String, Chart) -> Promise ()
+ * @sig saveBars : (String, Chart) -> Promise undefined
  * @param {String} name The name of the file, without an extension
  * @param {Object} chart The chart to draw, see drawBars
  * @returns {Promise} Resolves once the file is saved
