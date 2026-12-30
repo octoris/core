@@ -1,5 +1,5 @@
-const neostandard = require('neostandard')
+import neostandard from 'neostandard'
 
-module.exports = neostandard({
+export default neostandard({
   ignores: ['dist/**', 'coverage/**']
 })

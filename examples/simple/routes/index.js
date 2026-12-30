@@ -1,4 +1,4 @@
-const { router, response, methods } = require('../../../lib/index')
+import { router, response, methods } from '../../../lib/index.js'
 const { send } = response
 const { route, all, fixed, param, composeRoutes } = router
 const { GET } = methods
@@ -27,4 +27,4 @@ const catchAll = route([all()], [
   GET(fourOFour)
 ])
 
-module.exports = composeRoutes({ logger: true }, [about, home, catchAll])
+export default composeRoutes({ logger: true }, [about, home, catchAll])

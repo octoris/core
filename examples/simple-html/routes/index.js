@@ -1,7 +1,7 @@
-const path = require('path')
-const fs = require('fs')
-const { promisify } = require('util')
-const { router, response, methods } = require('../../../lib/index')
+import path from 'node:path'
+import fs from 'node:fs'
+import { promisify } from 'node:util'
+import { router, response, methods } from '../../../lib/index.js'
 const { send } = response
 const { route, fixed, composeRoutes } = router
 const { GET } = methods
@@ -17,7 +17,7 @@ function middleware (ctx) {
 
 function homeHandler ({ response }) {
   console.log(response.cool)
-  return readFile(path.resolve(__dirname, 'pages', 'home.html'))
+  return readFile(path.resolve(import.meta.dirname, 'pages', 'home.html'))
     .then(data => {
       response
         .setHeaders({
@@ -31,7 +31,7 @@ function homeHandler ({ response }) {
 }
 
 function aboutHandler () {
-  return readFile(path.resolve(__dirname, 'pages', 'about.html'))
+  return readFile(path.resolve(import.meta.dirname, 'pages', 'about.html'))
     .then(OK)
     .catch(ERR)
 }
@@ -44,4 +44,4 @@ const about = route([fixed('about')], [
   GET(aboutHandler)
 ])
 
-module.exports = composeRoutes({ logger: true }, [about, home])
+export default composeRoutes({ logger: true }, [about, home])

@@ -1,6 +1,6 @@
-const { test } = require('node:test')
-const assert = require('node:assert/strict')
-const utils = require('../lib/utils')
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import * as utils from '../lib/utils/index.js'
 
 test('utils.mergeMaps()', () => {
   const foo = new Map([['a', 1]])

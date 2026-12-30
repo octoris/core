@@ -1,8 +1,8 @@
-const { test } = require('node:test')
-const assert = require('node:assert/strict')
-const tree = require('../lib/router/tree')
-const { fixed, param, route, all } = require('../lib/router')
-const { GET } = require('../lib/methods')
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import * as tree from '../lib/router/tree.js'
+import { fixed, param, route, all } from '../lib/router/index.js'
+import { GET } from '../lib/methods/index.js'
 
 test('tree() a current size of 2 tree', () => {
   const home = fixed('home')

@@ -1,6 +1,6 @@
-const { test } = require('node:test')
-const assert = require('node:assert/strict')
-const methods = require('../lib/methods')
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import * as methods from '../lib/methods/index.js'
 
 const names = ['CONNECT', 'DELETE', 'GET', 'HEAD', 'OPTIONS', 'PATCH', 'POST', 'PUT', 'TRACE']
 

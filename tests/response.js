@@ -1,6 +1,6 @@
-const { test } = require('node:test')
-const assert = require('node:assert/strict')
-const response = require('../lib/response')
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import * as response from '../lib/response/index.js'
 
 const badCode = {
   name: 'TypeError',

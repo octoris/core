@@ -1,8 +1,8 @@
-const { test } = require('node:test')
-const assert = require('node:assert/strict')
-const router = require('../lib/router')
-const { GET } = require('../lib/methods')
-const { send } = require('../lib/response')
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import * as router from '../lib/router/index.js'
+import { GET } from '../lib/methods/index.js'
+import { send } from '../lib/response/index.js'
 
 const homeMethods = GET(ctx => send(200, ctx))
 const aboutMethods = GET(() => Promise.resolve(() => true))

@@ -1,7 +1,8 @@
-const { test } = require('node:test')
-const assert = require('node:assert/strict')
-const { group, ...methods } = require('../lib/routes')
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import * as routes from '../lib/routes.js'
 
+const { group, ...methods } = routes
 const { GET, POST } = methods
 const handler = () => {}
 

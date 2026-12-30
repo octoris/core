@@ -1,5 +1,5 @@
-const { listen } = require('../../lib/index')
-const routes = require('./routes')
+import { listen } from '../../lib/index.js'
+import routes from './routes/index.js'
 
 listen({ port: 3000 }, routes)
   .then(addr => console.log(`Server Listening on ${addr}`))
