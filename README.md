@@ -27,7 +27,7 @@ A small, functional http framework for Node.js with no dependencies.
 - **Routes, requests and responses are plain data**, so they are easy to read, reuse and test
 - **Handlers are just functions** that take a request and return a response
 - **Middleware is just function composition**
-- **No dependencies**, installing Octoris adds one package with around 650 lines of code
+- **No dependencies**, installing Octoris adds one package with under 1,000 lines of code
 - **Fast**, it keeps up with Hono and uses 34 to 45% less CPU than Express in [our benchmarks](#performance)
 - **Careful by default**, and [tested against hostile input](#reliability-and-safety)
 
@@ -62,7 +62,7 @@ function createUser () {
 
 const app = router([
   GET('/', home),
-  ...group('/users', [
+  group('/users', [
     GET('/', listUsers),
     GET('/:id', getUser),
     POST('/', createUser)
@@ -82,7 +82,7 @@ console.log(`Server listening on ${url}`)
 | `/users/:id` | `/users/1` | `{ id: '1' }` |
 | `/files/*` | `/files/a/b.txt` | `{ '*': 'a/b.txt' }` |
 
-Exact paths win over params, and params win over `*`, regardless of the order you define them. Conflict throw an error when your app starts.
+Exact paths win over params, and params win over `*`, regardless of the order you define them. Conflicts throw an error when your app starts.
 
 ### Requests
 

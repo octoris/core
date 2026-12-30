@@ -95,12 +95,12 @@ These changes are easy to miss because the function names stayed the same:
 | `concatRoutes([root], routes)` | `group('/root', routes)` |
 | `composeRoutes(options, routes, middleware)` | `router(routes)` |
 
-`group` gives back a list, so spread it next to your other routes:
+Put a `group` right next to your other routes:
 
 ```js
 const app = router([
   GET('/', home),
-  ...group('/users', [
+  group('/users', [
     GET('/', listUsers),
     GET('/:id', getUser)
   ])
