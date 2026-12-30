@@ -54,6 +54,16 @@ test('redirect(status, url) sets an encoded location', () => {
   assert.deepEqual(redirect(302, '/café'), { status: 302, headers: { location: '/caf%C3%A9' }, body: '' })
 })
 
+function location (url) {
+  return redirect(302, url).headers.location
+}
+
+test('redirect() leaves the parts of a url that are already encoded alone', () => {
+  assert.equal(location('/a%20b c?d=100%&e=%zz'), '/a%20b%20c?d=100%25&e=%25zz')
+  assert.equal(location('http://[::1]:3000/a|b'), 'http://[::1]:3000/a|b')
+  assert.equal(location('/🎉\ud800'), '/%F0%9F%8E%89%EF%BF%BD')
+})
+
 test('redirect() does not let a url add extra headers', () => {
   assert.equal(redirect(302, '/a\r\nset-cookie: x').headers.location, '/a%0D%0Aset-cookie:%20x')
 })
