@@ -4,8 +4,6 @@ Compares Octoris with plain Node.js, [Fastify](https://fastify.dev), [Hono](http
 
 ![Server time per request](results/requests.svg)
 
-![Time to find a route](results/router.svg)
-
 ## Running them
 
 ```sh
@@ -38,7 +36,12 @@ Plain Node.js does as little as possible, without a router or error handling. It
 
 ### router
 
-Looks up paths without a server, compared with [find-my-way](https://github.com/delvedor/find-my-way), the router Fastify uses. The numbers are in nanoseconds, so 100 of them is 0.1 µs in the table above.
+Looks up paths without a server, compared with [find-my-way](https://github.com/delvedor/find-my-way), the router Fastify uses.
+![Time to find a route](results/router.svg)
+
+find-my-way is faster, but this is a very small part of a request. The difference for a route that exists is around 0.1 µs, while the whole request takes 20 to 40 µs. Octoris uses a simpler tree, because less code is easier to check and to change.
+
+A missing route takes longer because Octoris looks a second time, to tell a wrong method (405) apart from a wrong path (404).
 
 ## Adding one
 
