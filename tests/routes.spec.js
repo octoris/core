@@ -4,7 +4,8 @@ import * as routes from '../lib/routes.js'
 
 const { group, ...methods } = routes
 const { GET, POST } = methods
-const handler = () => {}
+
+function handler () {}
 
 for (const [name, method] of Object.entries(methods)) {
   test(`${name}(path, handler) describes a route as plain data`, () => {

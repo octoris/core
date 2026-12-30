@@ -4,9 +4,11 @@ import { DELETE, GET, HEAD, POST, group } from '../lib/routes.js'
 import { buildTree, match } from '../lib/tree.js'
 
 // Each handler gives back its own name, so a test can tell which route was picked
-const to = name => () => name
+function to (name) {
+  return () => name
+}
 
-const check = (tree, method, path) => {
+function check (tree, method, path) {
   const { type, handler, params } = match(tree, method, path)
 
   return type === 'found' ? [handler(), params] : type
@@ -104,9 +106,11 @@ test('match() answers HEAD with GET, unless there is a HEAD route', () => {
   assert.deepEqual(check(tree, 'HEAD', '/b'), ['head', {}])
 })
 
-test('buildTree() throws on routes that conflict', () => {
-  const conflict = (...routes) => () => buildTree(routes)
+function conflict (...routes) {
+  return () => buildTree(routes)
+}
 
+test('buildTree() throws on routes that conflict', () => {
   assert.throws(conflict(GET('/a', to('')), GET('/a/', to(''))), /GET \/a\/ conflicts with GET \/a/)
   assert.throws(conflict(GET('/:id', to('')), GET('/:name', to(''))), /conflicts/)
   assert.throws(conflict(GET('/*', to('')), GET('/*', to(''))), /conflicts/)
