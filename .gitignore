@@ -36,6 +36,9 @@ jspm_packages/
 # Type definitions, made by npm run build:types
 /types/
 
+# The documentation site, made by npm run docs
+/site/
+
 # TypeScript v1 declaration files
 typings/
 

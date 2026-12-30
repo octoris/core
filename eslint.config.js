@@ -1,9 +1,9 @@
 import neostandard from 'neostandard'
 
 export default [
-  ...neostandard({
-    ignores: ['dist/**', 'coverage/**']
-  }),
+  // Generated files, on its own so that it counts for every rule below
+  { ignores: ['coverage/**', 'site/**', 'types/**'] },
+  ...neostandard(),
   {
     rules: {
       // Named functions use the function keyword, arrows are for callbacks

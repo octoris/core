@@ -1,0 +1,49 @@
+{
+  "source": {
+    "include": [
+      "lib/app.js",
+      "lib/routes.js",
+      "lib/responses.js",
+      "lib/body.js",
+      "lib/static.js",
+      "lib/server.js",
+      "package.json",
+      "README.md"
+    ]
+  },
+  "sourceType": "module",
+  "plugins": [
+    "plugins/markdown",
+    "scripts/jsdoc-types.cjs",
+    "node_modules/pinet/tags.js"
+  ],
+  "opts": {
+    "encoding": "utf8",
+    "template": "node_modules/pinet",
+    "destination": "./site/"
+  },
+  "pinet": {
+    "title": "Octoris - Documentation",
+    "changelog": "./CHANGELOG.md",
+    "lang": "en",
+    "links": [
+      {
+        "name": "Github",
+        "link": "https://github.com/octoris/core"
+      }
+    ],
+    "customTags": [
+      "category",
+      "signature"
+    ],
+    "meta": [
+      {
+        "charset": "UTF-8"
+      },
+      {
+        "name": "viewport",
+        "content": "width=device-width, initial-scale=1.0"
+      }
+    ]
+  }
+}

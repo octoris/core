@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node --test \"tests/**/*.spec.js\"",
     "test:types": "npm run build:types && tsc -p tests",
+    "docs": "jsdoc -c jsdoc.json",
     "build:types": "tsc",
     "prepack": "npm run build:types",
     "lint:fix": "eslint . --fix",
@@ -34,7 +35,9 @@
   "devDependencies": {
     "@types/node": "24.19.5",
     "eslint": "10.17.0",
+    "jsdoc": "4.0.5",
     "neostandard": "0.14.2",
+    "pinet": "2.0.0",
     "typescript": "6.0.3"
   },
   "engines": {
