@@ -4,9 +4,9 @@ import { once } from 'node:events'
 import autocannon from 'autocannon'
 import { saveBars } from './chart.js'
 
-const names = ['node', 'octoris', 'fastify']
+const names = ['node', 'octoris', 'fastify', 'hono', 'koa', 'express', 'hapi']
 const rounds = 5
-const seconds = 1
+const seconds = 0.4
 const user = JSON.stringify({ name: 'jim', email: 'jim@example.com', tags: ['a', 'b', 'c'] })
 
 const cases = [
@@ -45,7 +45,7 @@ async function readCpu ({ child }) {
 
 async function measure (server, { path, request }) {
   const before = await readCpu(server)
-  const result = await autocannon({ url: server.url + path, connections: 50, workers: 2, duration: seconds, ...request })
+  const result = await autocannon({ url: server.url + path, connections: 50, workers: 2, duration: seconds, sampleInt: 50, ...request })
   const cpu = await readCpu(server) - before
   const total = result['2xx']
 
@@ -91,7 +91,9 @@ try {
 
     groups.push({
       title: item.title,
-      bars: names.map(name => ({ name, value: Number(median(results.get(name).map(({ cpu }) => cpu)).toFixed(1)) }))
+      bars: names
+        .map(name => ({ name, value: Number(median(results.get(name).map(({ cpu }) => cpu)).toFixed(1)) }))
+        .sort((a, b) => a.value - b.value)
     })
     console.log(`\n${item.title}`)
     console.table(Object.fromEntries(names.map(name => {

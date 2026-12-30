@@ -1,6 +1,6 @@
 # Benchmarks
 
-Compares Octoris with plain Node.js and [Fastify](https://fastify.dev). This folder has its own dependencies, and is not part of the published package.
+Compares Octoris with plain Node.js, [Fastify](https://fastify.dev), [Hono](https://hono.dev), [Koa](https://koajs.com), [Express](https://expressjs.com) and [hapi](https://hapi.dev). This folder has its own dependencies, and is not part of the published package.
 
 ![Server time per request](results/requests.svg)
 
@@ -31,6 +31,8 @@ Sends real requests to the same small app written for each server. Every server 
 - **requests/second** depends on the tool sending the requests as well, so differences look smaller than they are
 - **cpu per request** is the time the server itself spent working, which makes it the better number to compare. Lower is better
 - **lowest - highest** is the cpu per request across all rounds. When two servers overlap, treat them as equal
+
+Every framework runs with its default settings and its own or most common body parser. The defaults differ, Express adds an `ETag` to every response for example.
 
 Plain Node.js does as little as possible, without a router or error handling. It shows how much time is spent before a framework does anything.
 
