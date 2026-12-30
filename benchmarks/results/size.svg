@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="442" viewBox="0 0 720 442" role="img">
+  <title>What gets installed</title>
+  <style>
+  text { font: 13px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #191919 }
+  .surface { fill: #ffffff }
+  .title { font-size: 17px; font-weight: 600 }
+  .group { font-weight: 600 }
+  .muted { fill: #666666 }
+  .bar { fill: #a8a8a8 }
+  .main { fill: #257de0 }
+  .axis { stroke: #d4d4d4 }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #efefef }
+    .surface { fill: #191919 }
+    .muted { fill: #9c9c9c }
+    .bar { fill: #6e6e6e }
+    .main { fill: #338ced }
+    .axis { stroke: #444444 }
+  }
+  </style>
+  <rect class="surface" width="720" height="442" rx="8"/>
+  <text class="title" x="24" y="32">What gets installed</text>
+  <text class="muted" x="24" y="52">Everything npm install adds, lower is better · Node.js 24.21.0 · 2026-12-30</text>
+  <text class="group" x="112" y="90">Size on disk (kB)</text>
+  <text class="group" x="102" y="118" text-anchor="end">octoris</text>
+  <path class="main" d="M112 106h0.9q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="group" x="124.9" y="118">84</text>
+  <text class="muted" x="102" y="140" text-anchor="end">hono</text>
+  <path class="bar" d="M112 128h45.8q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="169.8" y="140">856</text>
+  <text class="muted" x="102" y="162" text-anchor="end">hapi</text>
+  <path class="bar" d="M112 150h73.0q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="197.0" y="162">1324</text>
+  <text class="muted" x="102" y="184" text-anchor="end">express</text>
+  <path class="bar" d="M112 172h138.1q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="262.1" y="184">2445</text>
+  <text class="muted" x="102" y="206" text-anchor="end">koa</text>
+  <path class="bar" d="M112 194h329.8q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="453.8" y="206">5742</text>
+  <text class="muted" x="102" y="228" text-anchor="end">fastify</text>
+  <path class="bar" d="M112 216h508.0q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="632.0" y="228">8807</text>
+  <path class="axis" d="M112 103V235"/>
+  <text class="group" x="112" y="266">Number of packages</text>
+  <text class="group" x="102" y="294" text-anchor="end">octoris</text>
+  <path class="main" d="M112 282h2.4q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="group" x="126.4" y="294">1</text>
+  <text class="muted" x="102" y="316" text-anchor="end">hono</text>
+  <path class="bar" d="M112 304h8.8q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="132.8" y="316">2</text>
+  <text class="muted" x="102" y="338" text-anchor="end">hapi</text>
+  <path class="bar" d="M112 326h188.0q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="312.0" y="338">30</text>
+  <text class="muted" x="102" y="360" text-anchor="end">fastify</text>
+  <path class="bar" d="M112 348h303.2q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="427.2" y="360">48</text>
+  <text class="muted" x="102" y="382" text-anchor="end">express</text>
+  <path class="bar" d="M112 370h431.2q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="555.2" y="382">68</text>
+  <text class="muted" x="102" y="404" text-anchor="end">koa</text>
+  <path class="bar" d="M112 392h508.0q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="632.0" y="404">80</text>
+  <path class="axis" d="M112 279V411"/>
+</svg>

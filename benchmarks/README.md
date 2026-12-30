@@ -14,7 +14,7 @@ npm run all
 
 That takes a bit over a minute, prints the results and draws the graphs above again. Commit the files in `results` to keep the new ones.
 
-You can also run `npm run requests` or `npm run router` by itself.
+You can also run `npm run requests`, `npm run router` or `npm run size` by itself, `size` needs to install some packages when it runs
 
 For a quick check, run one case with a part of its title, like `npm run requests -- post`. That does not change the graph, so every bar in it always comes from the same run.
 
@@ -43,7 +43,15 @@ find-my-way is faster, but this is a very small part of a request. The differenc
 
 A missing route takes longer because Octoris looks a second time, to tell a wrong method (405) apart from a wrong path (404).
 
+### size
+
+Installs every framework in its own empty project, and counts everything that ends up in `node_modules`. They get the same packages their server here uses, like a router and body parser for Koa.
+
+![Installed size and number of packages](results/size.svg)
+
+This is the size on disk, not how much code runs. Some packages come with more than their code, like documentation, builds for other platforms, or the types of Node.js in the case of the body parser for Koa.
+
 ## Adding one
 
-- A new server goes in `servers/`, exports a `start` function that gives back its port, and is added to `names` in `requests.js`
+- A new server goes in `servers/`, exports a `start` function that gives back its port, and is added to `names` in `requests.js`. Add what it needs to `frameworks` in `size.js` as well
 - A new kind of request is added to `cases` in `requests.js`, and to every server

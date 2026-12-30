@@ -50,6 +50,15 @@ function drawBar ({ name, value }, y, scale, highlight) {
 }
 
 /**
+ * Finds the highest value in a list of groups
+ * @private
+ * @sig findHighest : Group[] -> Number
+ */
+function findHighest (groups) {
+  return Math.max(...groups.flatMap(({ bars }) => bars.map(({ value }) => value)))
+}
+
+/**
  * Draws grouped bars as an svg that follows the light or dark mode of the reader
  * @public
  * @sig drawBars : Chart -> String
@@ -58,17 +67,18 @@ function drawBar ({ name, value }, y, scale, highlight) {
  * @param {String} chart.subtitle The unit, and how to read it
  * @param {String} chart.highlight The name of the bars that stand out
  * @param {Array} chart.groups A list of { title, bars }, where bars is a list of { name, value }
+ * @param {Boolean} [chart.hasOwnScales] Set this when the groups have different units, so each one gets its own scale
  * @returns {String} The svg
  */
-export function drawBars ({ title, subtitle, highlight, groups }) {
-  const highest = Math.max(...groups.flatMap(({ bars }) => bars.map(({ value }) => value)))
-  const scale = longestBar / highest
+export function drawBars ({ title, subtitle, highlight, groups, hasOwnScales = false }) {
+  const highest = findHighest(groups)
   const heights = groups.map(({ bars }) => groupTitle + bars.length * rowHeight + groupGap)
   const height = headerHeight + heights.reduce((sum, value) => sum + value, 0)
 
   const drawn = groups.map((group, index) => {
     const top = headerHeight + heights.slice(0, index).reduce((sum, value) => sum + value, 0)
     const first = top + groupTitle - 10
+    const scale = longestBar / (hasOwnScales ? findHighest([group]) : highest)
     const bars = group.bars.map((bar, row) => drawBar(bar, first + row * rowHeight, scale, highlight))
     const bottom = first + group.bars.length * rowHeight - (rowHeight - barHeight)
 

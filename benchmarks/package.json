@@ -6,7 +6,8 @@
   "scripts": {
     "requests": "node requests.js",
     "router": "node router.js",
-    "all": "npm run requests && npm run router"
+    "size": "node size.js",
+    "all": "npm run requests && npm run router && npm run size"
   },
   "dependencies": {
     "@hapi/hapi": "21.4.15",
