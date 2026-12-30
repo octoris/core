@@ -74,7 +74,7 @@ Since Octoris does not support optional params, you should use two routes instea
 function listPosts ({ params }) {
   const year = params.year ?? 'every year'
 
-  return send(200, `Posts from ${year}`)
+  return json(200, { year })
 }
 
 const app = router([
@@ -83,10 +83,10 @@ const app = router([
 ])
 
 // GET /posts
-// Posts from every year
+// { year: 'every year' }
 
 // GET /posts/2026
-// Posts from 2026
+// { year: '2026' }
 ```
 
 ## Matching the rest of a path
@@ -94,7 +94,7 @@ const app = router([
 A `*` at the end matches everything that is left, and you find it in `params['*']`:
 
 ```js
-GET('/files/*', ({ params }) => send(200, params['*']))
+GET('/files/*', ({ params }) => json(200, { file: params['*'] }))
 ```
 
 It also matches when nothing is left, so `/files` gives you an empty string.
