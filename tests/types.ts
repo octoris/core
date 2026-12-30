@@ -1,0 +1,97 @@
+// Checked by npm run test:types and never run. A line under @ts-expect-error has to be a type error.
+import http from 'node:http'
+import { GET, POST, group, json, listen, redirect, router, send, serveStatic, toListener, withBody, withHeaders } from 'octoris'
+import type { Handler, Request, Response, Route } from 'octoris'
+
+type User = { name: string }
+
+// Params come from the path
+GET('/users/:id/posts/:post', ({ params }) => {
+  const both: string = params.id + params.post
+
+  // @ts-expect-error a param that is not in the path can be missing
+  params.other.length
+
+  return json(200, both)
+})
+GET('/files/*', ({ params }) => send(200, params['*'].toUpperCase()))
+GET('/', async ({ query, headers, raw }) => json(200, [query.page, headers.host, raw.url]))
+
+// withBody keeps the params, with and without a handler
+const smallBody = withBody({ limit: 10 })
+POST('/users/:id', withBody({}, ({ params, body }) => json(201, [params.id.length, body.name])))
+POST('/users/:id', smallBody(({ params }) => json(201, params.id.length)))
+
+// Handlers can be made on their own
+function getUser ({ params }: Request<'/users/:id'>): Response {
+  return json(200, params.id.length)
+}
+const list: Route = GET('/users/:id', getUser)
+
+// Middleware can add to the request
+function withUser (handler: Handler<Request & { user: User }>): Handler {
+  return request => handler({ ...request, user: { name: 'jim' } })
+}
+
+function withLogging (handler: Handler): Handler {
+  return async request => {
+    const response = await handler(request)
+
+    console.log(request.method, response.status)
+
+    return withHeaders({ 'x-a': 'b' }, response)
+  }
+}
+
+GET('/me', withUser(({ user }) => json(200, user.name)))
+GET('/users/:id', ({ params, user }: Request<'/users/:id'> & { user: User }) => json(200, params.id + user.name))
+
+// Groups can be nested or spread
+const app = router([
+  list,
+  group('/a', [GET('/', () => send(200, 'a')), group('/b', [list])]),
+  ...group('/c', [list]),
+  GET('/public/*', serveStatic({ root: 'public', maxAge: 60 }))
+])
+
+// Apps can be called, wrapped and started
+const status: Promise<number> = app({ method: 'GET', path: '/', user: 'jim' }).then(res => res.status)
+const running = await listen({ port: 3000, onError: (error, { path }) => send(500, path + error.message) }, withUser(withLogging(app)))
+await running.close({ timeout: 10 })
+running.url.toUpperCase()
+running.server.address()
+http.createServer(toListener(app))
+status.finally(() => {})
+
+// Helpers are curried
+const ok: Response = send(200)('Hello')
+json(200)({ a: 1 })
+redirect(302)('/login')
+withHeaders({ a: ['b', 'c'] })(ok)
+send(200, new Uint8Array())
+GET('/by-hand', () => ({ status: 204 }))
+
+// @ts-expect-error a handler has to return a response
+GET('/', () => {})
+// @ts-expect-error a handler is needed
+GET('/')
+// @ts-expect-error the handler was already called
+GET('/', send(200, 'a'))
+// @ts-expect-error send is missing its body
+GET('/', () => send(200))
+// @ts-expect-error objects go through json
+send(200, { a: 1 })
+// @ts-expect-error the status comes first
+send('a', 200)
+// @ts-expect-error an await is missing
+withHeaders({ a: 'b' }, Promise.resolve(ok))
+// @ts-expect-error the limit is a number
+withBody({ limit: '1mb' })
+// @ts-expect-error options come first
+withBody(getUser)
+// @ts-expect-error a root is needed
+serveStatic({})
+// @ts-expect-error router takes a list
+router(list)
+// @ts-expect-error an app is needed
+listen({ port: 3000 })

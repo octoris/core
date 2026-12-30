@@ -4,6 +4,9 @@
   "description": "A functional and friendly node http framework",
   "scripts": {
     "test": "node --test \"tests/**/*.spec.js\"",
+    "test:types": "npm run build:types && tsc -p tests",
+    "build:types": "tsc",
+    "prepack": "npm run build:types",
     "lint:fix": "eslint . --fix",
     "lint": "eslint .",
     "test:cov": "node --test --experimental-test-coverage --test-coverage-include=\"lib/**\" --test-coverage-exclude=\"lib/_internals/**\" --test-coverage-lines=85 --test-coverage-functions=90 --test-coverage-branches=85 \"tests/**/*.spec.js\"",
@@ -29,15 +32,21 @@
   },
   "homepage": "https://octoris.gitbook.io/octoris/",
   "devDependencies": {
+    "@types/node": "24.19.5",
     "eslint": "10.17.0",
-    "neostandard": "0.14.2"
+    "neostandard": "0.14.2",
+    "typescript": "6.0.3"
   },
   "engines": {
     "node": ">=24"
   },
   "type": "module",
-  "exports": "./lib/index.js",
+  "exports": {
+    "types": "./types/index.d.ts",
+    "default": "./lib/index.js"
+  },
   "files": [
-    "lib"
+    "lib",
+    "types"
   ]
 }

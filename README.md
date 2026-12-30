@@ -27,7 +27,7 @@ A small, functional http framework for Node.js with no dependencies.
 - **Routes, requests and responses are plain data**, so they are easy to read, reuse and test
 - **Handlers are just functions** that take a request and return a response
 - **Middleware is just function composition**
-- **No dependencies**, installing Octoris adds one package of about 60 kB
+- **No dependencies**, installing Octoris adds one package under 100 kB
 - **Fast**, it keeps up with Hono and uses over 30% less CPU than Express in [our benchmarks](#performance)
 - **Careful by default**, and [tested against hostile input](#reliability-and-safety)
 
@@ -186,6 +186,28 @@ const response = await app({ method: 'GET', path: '/users/1' })
 
 // { status: 200, headers: { 'content-type': 'application/json' }, body: '{"id":"1"}' }
 ```
+
+### TypeScript
+
+Types definitons are also here, and they're made from the same comments from the code
+
+Handlers know their params from the path:
+
+```ts
+GET('/users/:id', ({ params }) => json(200, params.id)) // params.id is a string
+```
+
+When you write a handler on its own, give `Request` the path. Add to it for anything your middleware puts on the request:
+
+```ts
+import type { Request } from 'octoris'
+
+function getUser ({ params, user }: Request<'/users/:id'> & { user: string }) {
+  return json(200, { id: params.id, user })
+}
+```
+
+You also need `@types/node` in your project, because Octoris uses the types from Node.js.
 
 ## Performance
 

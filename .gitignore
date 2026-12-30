@@ -33,6 +33,9 @@ build/Release
 node_modules/
 jspm_packages/
 
+# Type definitions, made by npm run build:types
+/types/
+
 # TypeScript v1 declaration files
 typings/
 
