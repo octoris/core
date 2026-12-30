@@ -22,72 +22,72 @@
   <text class="title" x="24" y="32">Server time per request</text>
   <text class="muted" x="24" y="52">CPU time in µs, lower is better · Node.js 24.21.0 · 2026-12-30</text>
   <text class="group" x="112" y="90">GET / (text)</text>
-  <text class="muted" x="102" y="118" text-anchor="end">fastify</text>
-  <path class="bar" d="M112 106h133.6q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="257.6" y="118">19.4</text>
-  <text class="muted" x="102" y="140" text-anchor="end">node</text>
-  <path class="bar" d="M112 128h144.2q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="268.2" y="140">20.9</text>
-  <text class="muted" x="102" y="162" text-anchor="end">hono</text>
-  <path class="bar" d="M112 150h144.9q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="268.9" y="162">21</text>
-  <text class="group" x="102" y="184" text-anchor="end">octoris</text>
-  <path class="main" d="M112 172h154.1q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="group" x="278.1" y="184">22.3</text>
+  <text class="muted" x="102" y="118" text-anchor="end">node</text>
+  <path class="bar" d="M112 106h133.7q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="257.7" y="118">18.9</text>
+  <text class="muted" x="102" y="140" text-anchor="end">fastify</text>
+  <path class="bar" d="M112 128h146.0q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="270.0" y="140">20.6</text>
+  <text class="group" x="102" y="162" text-anchor="end">octoris</text>
+  <path class="main" d="M112 150h157.7q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="group" x="281.7" y="162">22.2</text>
+  <text class="muted" x="102" y="184" text-anchor="end">hono</text>
+  <path class="bar" d="M112 172h169.3q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="293.3" y="184">23.8</text>
   <text class="muted" x="102" y="206" text-anchor="end">koa</text>
-  <path class="bar" d="M112 194h221.5q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="345.5" y="206">31.8</text>
+  <path class="bar" d="M112 194h267.7q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="391.7" y="206">37.3</text>
   <text class="muted" x="102" y="228" text-anchor="end">hapi</text>
-  <path class="bar" d="M112 216h267.6q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="391.6" y="228">38.3</text>
+  <path class="bar" d="M112 216h269.1q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="393.1" y="228">37.5</text>
   <text class="muted" x="102" y="250" text-anchor="end">express</text>
-  <path class="bar" d="M112 238h277.5q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="401.5" y="250">39.7</text>
+  <path class="bar" d="M112 238h278.6q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="402.6" y="250">38.8</text>
   <path class="axis" d="M112 103V257"/>
   <text class="group" x="112" y="288">GET /users/:id (json)</text>
   <text class="muted" x="102" y="316" text-anchor="end">node</text>
-  <path class="bar" d="M112 304h156.3q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="280.3" y="316">22.6</text>
+  <path class="bar" d="M112 304h156.2q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="280.2" y="316">22</text>
   <text class="muted" x="102" y="338" text-anchor="end">fastify</text>
-  <path class="bar" d="M112 326h159.1q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="283.1" y="338">23</text>
-  <text class="group" x="102" y="360" text-anchor="end">octoris</text>
-  <path class="main" d="M112 348h170.4q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="group" x="294.4" y="360">24.6</text>
-  <text class="muted" x="102" y="382" text-anchor="end">hono</text>
-  <path class="bar" d="M112 370h177.5q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="301.5" y="382">25.6</text>
+  <path class="bar" d="M112 326h157.0q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="281.0" y="338">22.1</text>
+  <text class="muted" x="102" y="360" text-anchor="end">hono</text>
+  <path class="bar" d="M112 348h174.4q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="298.4" y="360">24.5</text>
+  <text class="group" x="102" y="382" text-anchor="end">octoris</text>
+  <path class="main" d="M112 370h178.8q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="group" x="302.8" y="382">25.1</text>
   <text class="muted" x="102" y="404" text-anchor="end">koa</text>
-  <path class="bar" d="M112 392h248.5q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="372.5" y="404">35.6</text>
-  <text class="muted" x="102" y="426" text-anchor="end">express</text>
-  <path class="bar" d="M112 414h315.8q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="439.8" y="426">45.1</text>
-  <text class="muted" x="102" y="448" text-anchor="end">hapi</text>
-  <path class="bar" d="M112 436h319.4q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="443.4" y="448">45.6</text>
+  <path class="bar" d="M112 392h270.6q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="394.6" y="404">37.7</text>
+  <text class="muted" x="102" y="426" text-anchor="end">hapi</text>
+  <path class="bar" d="M112 414h314.3q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="438.3" y="426">43.7</text>
+  <text class="muted" x="102" y="448" text-anchor="end">express</text>
+  <path class="bar" d="M112 436h321.6q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="445.6" y="448">44.7</text>
   <path class="axis" d="M112 301V455"/>
   <text class="group" x="112" y="486">POST /users (json)</text>
   <text class="muted" x="102" y="514" text-anchor="end">fastify</text>
-  <path class="bar" d="M112 502h237.1q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="361.1" y="514">34</text>
+  <path class="bar" d="M112 502h250.2q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="374.2" y="514">34.9</text>
   <text class="muted" x="102" y="536" text-anchor="end">node</text>
-  <path class="bar" d="M112 524h268.3q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="392.3" y="536">38.4</text>
+  <path class="bar" d="M112 524h256.0q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="380.0" y="536">35.7</text>
   <text class="muted" x="102" y="558" text-anchor="end">hono</text>
-  <path class="bar" d="M112 546h271.9q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="395.9" y="558">38.9</text>
+  <path class="bar" d="M112 546h272.0q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="396.0" y="558">37.9</text>
   <text class="group" x="102" y="580" text-anchor="end">octoris</text>
-  <path class="main" d="M112 568h274.0q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="group" x="398.0" y="580">39.2</text>
-  <text class="muted" x="102" y="602" text-anchor="end">express</text>
-  <path class="bar" d="M112 590h414.4q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="538.4" y="602">59</text>
-  <text class="muted" x="102" y="624" text-anchor="end">koa</text>
-  <path class="bar" d="M112 612h420.1q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="544.1" y="624">59.8</text>
+  <path class="main" d="M112 568h283.0q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="group" x="407.0" y="580">39.4</text>
+  <text class="muted" x="102" y="602" text-anchor="end">koa</text>
+  <path class="bar" d="M112 590h399.5q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="523.5" y="602">55.4</text>
+  <text class="muted" x="102" y="624" text-anchor="end">express</text>
+  <path class="bar" d="M112 612h427.2q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="551.2" y="624">59.2</text>
   <text class="muted" x="102" y="646" text-anchor="end">hapi</text>
   <path class="bar" d="M112 634h508.0q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="632.0" y="646">72.2</text>
+  <text class="" x="632.0" y="646">70.3</text>
   <path class="axis" d="M112 499V653"/>
 </svg>

@@ -28,7 +28,7 @@ A small, functional http framework for Node.js with no dependencies.
 - **Handlers are just functions** that take a request and return a response
 - **Middleware is just function composition**
 - **No dependencies**, installing Octoris adds one package of about 60 kB
-- **Fast**, it keeps up with Hono and uses 34 to 45% less CPU than Express in [our benchmarks](#performance)
+- **Fast**, it keeps up with Hono and uses over 30% less CPU than Express in [our benchmarks](#performance)
 - **Careful by default**, and [tested against hostile input](#reliability-and-safety)
 
 ## Install
