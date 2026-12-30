@@ -38,7 +38,7 @@
     "eslint": "10.17.0",
     "jsdoc": "4.0.5",
     "neostandard": "0.14.2",
-    "pinet": "2.0.0",
+    "pinet": "2.1.0",
     "typescript": "6.0.3"
   },
   "engines": {

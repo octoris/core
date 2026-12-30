@@ -25,6 +25,7 @@
   "pinet": {
     "title": "Octoris - Documentation",
     "changelog": "./CHANGELOG.md",
+    "guides": "./guides",
     "lang": "en",
     "links": [
       {
