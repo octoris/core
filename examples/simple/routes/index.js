@@ -1,30 +1,19 @@
-import { router, response, methods } from '../../../lib/index.js'
-const { send } = response
-const { route, all, fixed, param, composeRoutes } = router
-const { GET } = methods
+import { GET, json, router, send } from '../../../lib/index.js'
 
-function homeHandler () {
-  return new Promise(resolve => resolve(send(200, 'Hello Home!')))
+function home () {
+  return send(200, 'Hello Home!')
 }
 
-function aboutHandler () {
-  return new Promise(resolve => resolve(send(200, 'Hello About!')))
+function about ({ params }) {
+  return json(200, { about: params.name })
 }
 
-function fourOFour () {
-  return new Promise(resolve => resolve(send(404, 'Uh oh! Couldn\'t find that!')))
+function notFound ({ path }) {
+  return json(404, { error: `Uh oh! Couldn't find ${path}` })
 }
 
-const home = route([fixed('/')], [
-  GET(homeHandler)
+export default router([
+  GET('/', home),
+  GET('/about/:name', about),
+  GET('/*', notFound)
 ])
-
-const about = route([fixed('about'), param('us')], [
-  GET(aboutHandler)
-])
-
-const catchAll = route([all()], [
-  GET(fourOFour)
-])
-
-export default composeRoutes({ logger: true }, [about, home, catchAll])

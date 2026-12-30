@@ -1,0 +1,17 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import * as octoris from 'octoris'
+
+test('octoris exports the public api', () => {
+  assert.deepEqual(Object.keys(octoris).sort(), [
+    'DELETE', 'GET', 'HEAD', 'OPTIONS', 'PATCH', 'POST', 'PUT', 'TRACE',
+    'group', 'json', 'listen', 'redirect', 'router', 'send', 'toListener', 'withHeaders'
+  ])
+})
+
+test('octoris has no dependencies', async () => {
+  const { dependencies } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+
+  assert.deepEqual(dependencies ?? {}, {})
+})

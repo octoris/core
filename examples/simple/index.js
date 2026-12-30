@@ -1,6 +1,6 @@
 import { listen } from '../../lib/index.js'
-import routes from './routes/index.js'
+import app from './routes/index.js'
 
-listen({ port: 3000 }, routes)
-  .then(addr => console.log(`Server Listening on ${addr}`))
-  .catch(console.error)
+const { url } = await listen({ port: 3000 }, app)
+
+console.log(`Server listening on ${url}`)
