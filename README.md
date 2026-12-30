@@ -162,7 +162,11 @@ listen({
 
 ### Shutting down
 
-`listen` also gives you a `close` function. It stops taking new requests, lets the running ones finish, and cuts off anything that is left after 10 seconds:
+You don't have to do anything for this, `Ctrl+C` stops your server like any other Node.js program.
+
+In production you may want running requests to finish first, for example when a new version is deployed.
+
+This is what the `close` function from `listen` is for. It stops taking new requests, lets the running ones finish, and cuts off anything that is left after 10 seconds:
 
 ```js
 const { close } = await listen({ port: 3000 }, app)
