@@ -1,5 +1,4 @@
 .github/
-.circleci/
 examples/
 .nyc_output/
 coverage/

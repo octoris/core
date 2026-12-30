@@ -11,11 +11,8 @@
   <a href="https://npmjs.com/package/octoris">
     <img alt="License" src="https://img.shields.io/npm/l/octoris?style=flat-square" />
   </a>
-  <a href="https://app.circleci.com/github/octoris/core/pipelines">
-    <img alt="Build Status" src="https://img.shields.io/circleci/build/github/octoris/core/master?style=flat-square" />
-  </a>
-  <a href="https://codecov.io/gh/octoris/core">
-    <img alt="Coverage Report" src="https://img.shields.io/codecov/c/github/octoris/core?style=flat-square" />
+  <a href="https://github.com/octoris/core/actions/workflows/ci.yml">
+    <img alt="Build Status" src="https://img.shields.io/github/actions/workflow/status/octoris/core/ci.yml?branch=master&style=flat-square" />
   </a>
 </p>
 
