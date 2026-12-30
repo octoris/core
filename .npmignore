@@ -1,6 +1,0 @@
-benchmarks/
-.github/
-examples/
-coverage/
-node_modules/
-*.tgz
