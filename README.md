@@ -27,6 +27,9 @@ A small, functional http framework for Node.js with no dependencies.
 - **Routes, requests and responses are plain data**, so they are easy to read, reuse and test
 - **Handlers are just functions** that take a request and return a response
 - **Middleware is just function composition**
+- **No dependencies**, installing Octoris adds one package with around 650 lines of code
+- **Fast**, it keeps up with Hono and uses 34 to 45% less CPU than Express in [our benchmarks](#performance)
+- **Careful by default**, and [tested against hostile input](#reliability-and-safety)
 
 ## Install
 
@@ -183,6 +186,31 @@ const response = await app({ method: 'GET', path: '/users/1' })
 
 // { status: 200, headers: { 'content-type': 'application/json' }, body: '{"id":"1"}' }
 ```
+
+## Performance
+
+![Server time per request](benchmarks/results/requests.svg)
+
+Fastify has had plenty of amazing optimizations built into it over the years, and fastify is always a fantastic choice for an http framework.
+
+Octoris falls just a little behind in terms of speed, I've traded some of that for reliability, ease of use, and size.
+
+For most apps, the difference is far smaller than a single database query, you can See [how this was measured](benchmarks), and run it yourself.
+
+## Reliability and safety
+
+These work without any setup:
+
+- Request bodies have a size limit, and uploads that go over it are stopped early
+- Static files can't be used to read anything outside of their folder, and hidden files stay hidden
+- When a handler throws, users never see the error itself
+- A failing handler or stream doesn't stop your server
+- Files and streams are closed when a user leaves early
+- Conflicting routes and wrong options throw when your app starts, so a user won't run into them
+
+Every change is tested by [attacking a real server](tests/hostile.spec.js) with random garbage, hidden requests, injected headers, prototype pollution and input that is made to be slow.
+
+However, Octoris has not had a professional security audit. Things like authentication, rate limiting and security headers are up to your app.
 
 ## Documentation
 
