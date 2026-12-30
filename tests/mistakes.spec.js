@@ -147,3 +147,35 @@ test('onError has to return a response as well', async t => {
   assert.equal((await fetch(url)).status, 500)
   assert.match(String(log.mock.calls[0].arguments[0]), /onError for GET \/ has to return a response/)
 })
+
+test('the stack trace starts at the line with the mistake', async () => {
+  const app = router([GET('/late', () => json(200, undefined))])
+  const mistakes = [
+    () => GET('/a'),
+    () => send('a', 200),
+    () => router([[undefined]]),
+    () => router([GET('/:a', home), GET('/:b', home)]),
+    () => listen(3000, app),
+    () => app({ method: 'GET', path: '/late' })
+  ]
+
+  for (const mistake of mistakes) {
+    await assert.rejects(async () => mistake(), error => {
+      const [first] = error.stack.slice(`TypeError: ${error.message}\n`.length).split('\n')
+
+      assert.match(first, /^ {4}at .*mistakes\.spec\.js:\d+:\d+/)
+
+      return true
+    })
+  }
+})
+
+test('the stack trace is complete when there is no line to point at', async t => {
+  const log = t.mock.method(console, 'error', () => {})
+  const { url, close } = await listen({ port: 0 }, router([GET('/', () => {})]))
+
+  t.after(() => close())
+  await fetch(url)
+
+  assert.match(log.mock.calls[0].arguments[0].stack, /\n {4}at .*server\.js/)
+})
