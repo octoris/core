@@ -277,6 +277,7 @@ Coming from an older version? Read [migrating from 0.4](docs/migrating-from-0.4.
 
 Here is a list of official released middleware for Octoris
 
+> [!NOTE]
 > This was made for Octoris 0.4 and is being updated, it does not work with the api above yet. Static files and body parsing are built in now.
 
 - [multipart](https://github.com/octoris/multipart)

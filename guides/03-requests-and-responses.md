@@ -135,7 +135,10 @@ Each one gives you a plain object, nothing is sent until your handler returns it
 
 ### Sending text
 
-`send` treats a string as HTML. That is great for pages, but it means you should **never put something from a user straight into it**, or they can run scripts on your page:
+`send` treats a string as HTML, which is great for pages.
+
+> [!WARNING]
+> Never put something from a user straight into `send`, or they can run scripts on your page
 
 ```js
 // Don't do this, the name can be a <script>
@@ -164,7 +167,8 @@ The status can be 301, 302, 303, 307 or 308. A 303 is what you want after a form
 redirect(303, '/thanks')
 ```
 
-Be careful when the url comes from a user, because it could send people to a different website.
+> [!WARNING]
+> Be careful when the url comes from a user, because it could send people to a different website
 
 ### Headers
 
@@ -208,7 +212,8 @@ function exportUsers () {
 - When a user leaves early, the stream is closed for you
 - When a stream fails halfway, the connection is cut. The status was already sent by then, so it is too late for a 500
 
-> To send files from a folder, use `serveStatic`. It takes care of content types, caching and missing files.
+> [!TIP]
+> To send files from a folder, use [`serveStatic`](05-static-files.md). It takes care of content types, caching and missing files.
 
 ## Leaving out an argument
 

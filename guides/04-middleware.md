@@ -182,7 +182,8 @@ function withNotFound (handler) {
 
 When you don't know the error, throw it again so it still ends up in `onError`.
 
-Both of these need the `await` after `return`. Without it, your middleware is already done before the handler is.
+> [!IMPORTANT]
+> Both of these need the `await` after `return`. Without it, your middleware is already done before the handler is.
 
 ## Testing it
 

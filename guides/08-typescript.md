@@ -10,7 +10,8 @@ Start with a project like the one in [getting started](01-getting-started.md#set
 npm install --save-dev typescript @types/node
 ```
 
-> **Important:** you need `@types/node`, because Octoris uses the types from Node.js.
+> [!IMPORTANT]
+> You need `@types/node`, because Octoris uses the types from Node.js.
 
 Create `tsconfig.json`:
 

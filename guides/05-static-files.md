@@ -79,7 +79,8 @@ const app = router([
 ])
 ```
 
-Only do this when the names change too. Otherwise your users are stuck with the old file for a year!
+> [!WARNING]
+> Only do this when the names change too. Otherwise your users are stuck with the old file for a year!
 
 ## Private files
 
@@ -99,7 +100,8 @@ GET('/invoices/*', requireUser(withPrivateCache(serveStatic({ root: 'invoices' }
 
 `withPrivateCache` is there because files are marked as `public` by default. That allows a proxy or CDN between you and your users to keep a copy, which you don't want for an invoice.
 
-This lets every user that is logged in open every invoice. If they should only see their own, check that in your middleware as well.
+> [!IMPORTANT]
+> This lets every user that is logged in open every invoice. If they should only see their own, check that in your middleware as well.
 
 ## Single page apps
 

@@ -39,6 +39,7 @@ listen({
 
 It gets the error and the request, and gives back a response. It can be async too, for example to report the error somewhere.
 
+> [!IMPORTANT]
 > With your own `onError`, Octoris doesn't print the error anymore. Make sure you print or report it yourself, or you won't know that something is broken.
 
 When handling errors, logging, and feedback some things to keep in mind from Octoris:
@@ -125,4 +126,4 @@ process.once('SIGTERM', async () => {
 ```
 
 > [!NOTE]
-> Node.js shouls stop by itself when nothing is left to do, so if your app keeps going, something like a timer or another connection is still open
+> Node.js should stop by itself when nothing is left to do, so if your app keeps going, something like a timer or another connection is still open
