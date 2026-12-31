@@ -164,6 +164,45 @@ You can see what is covered by just looking at your routes.
 > [!NOTE]
 > `wrap` only covers your routes, so a 404 for a path that doesn't exist isn't logged here. Give `router` a [`notFound`](02-routes.md#when-nothing-matches) with the same middleware when you want to see those too, like `{ notFound: withLogging(page) }`
 
+## Letting other websites in
+
+Browsers don't let a website read answers from another one, unless that one allows it. When your API and your website are on different domains, use `withCors` to allow it:
+
+```js
+import { listen, withCors } from 'octoris'
+
+listen({ port: 3000 }, withCors({ origin: 'https://example.com' }, app))
+```
+
+Put it around your whole app. Before some requests, a browser asks for permission with an `OPTIONS` request. There is no route for that, so `withCors` answers it.
+
+| Option | What it does |
+|---|---|
+| `origin` | Who is allowed, one website or a list of them. `'*'` is every website |
+| `credentials` | Set this to `true` to allow cookies. This doesn't work together with `'*'` |
+| `expose` | A list of headers that scripts can read, like `['x-total']` |
+| `maxAge` | How many seconds a browser remembers the permission, so it doesn't have to ask every time |
+
+For cookies, the website has to ask for them too, with `fetch(url, { credentials: 'include' })`. If it's on a different site, and not just another subdomain, your cookie also needs `sameSite: 'none'`.
+
+> [!WARNING]
+> `withCors` tells browsers who can read your answers, it doesn't stop anyone from sending requests. Check who the user is in your app, like with `requireUser`
+
+When a handler throws, the 500 comes from `onError`, which is outside of `withCors`. The browser then only says that the request was blocked. To let the website see the 500, use it there too:
+
+```js
+const cors = withCors({ origin: 'https://example.com' })
+
+listen({
+  port: 3000,
+  onError: (error, request) => {
+    console.error(error)
+
+    return cors(() => json(500, { error: 'Something went wrong' }))(request)
+  }
+}, cors(app))
+```
+
 ## When a handler throws
 
 An error skips the rest of your middleware, and goes to `onError`. This means `withLogging` doesn't print anything for a request that ends in a 500.
