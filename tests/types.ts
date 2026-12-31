@@ -1,6 +1,6 @@
 // Checked by npm run test:types and never run. A line under @ts-expect-error has to be a type error.
 import http from 'node:http'
-import { GET, POST, compose, group, html, json, listen, parseCookies, pickText, redirect, router, send, serveStatic, toListener, unsafeHtml, withBody, withCookie, withCors, withHeaders, withoutCookie, wrap } from 'octoris'
+import { GET, POST, compose, group, html, json, listen, parseCookies, pickText, redirect, router, send, serveStatic, toListener, unsafeHtml, withBody, withCookie, withCors, withHeaders, withSameOrigin, withoutCookie, wrap } from 'octoris'
 import type { Handler, Middleware, OctorisRequest, OctorisResponse, Route } from 'octoris'
 
 type User = { name: string }
@@ -149,3 +149,9 @@ const picked = pickText(['title', 'text'], {})
 picked.title.trim() + pickText(['q'])(null).q.trim()
 // @ts-expect-error this field was not picked
 picked.other
+
+// Same origin
+listen({ port: 0 }, compose(withSameOrigin({}), withSameOrigin({ allow: ['https://a.example'] }))(router([])))
+withSameOrigin({}, getUser)
+// @ts-expect-error there is no such option
+withSameOrigin({ origin: 'https://a.example' }, getUser)

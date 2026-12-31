@@ -203,6 +203,31 @@ listen({
 }, cors(app))
 ```
 
+## Keeping other websites out
+
+A form on another website can send a request to yours. When someone is logged in, that could change something in their account without them knowing. `withSameOrigin` refuses those requests:
+
+```js
+import { listen, withSameOrigin } from 'octoris'
+
+listen({ port: 3000 }, withSameOrigin({}, app))
+```
+
+- Everyone can still read, so links to your website keep working. This is why a `GET` should never change anything
+- When something like a `POST` or `DELETE` comes from another website, your handler doesn't run and the answer is a 403
+- Only browsers say where a request comes from, so programs like `curl` aren't refused
+
+If you use cookies to log in, you want this one. `withCookie` already keeps most of these requests from having the cookie, and this also stops the ones that are left, like those from another subdomain.
+
+Do you use `withCors` because another website needs to change something? Then allow it here too:
+
+```js
+const site = 'https://example.com'
+const withSite = compose(withCors({ origin: site }), withSameOrigin({ allow: site }))
+
+listen({ port: 3000 }, withSite(app))
+```
+
 ## When a handler throws
 
 An error skips the rest of your middleware, and goes to `onError`. This means `withLogging` doesn't print anything for a request that ends in a 500.

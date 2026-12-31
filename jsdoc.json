@@ -9,6 +9,7 @@
       "lib/middleware.js",
       "lib/body.js",
       "lib/cors.js",
+      "lib/origin.js",
       "lib/static.js",
       "lib/server.js",
       "package.json",
