@@ -130,7 +130,7 @@ withLogging(requireUser(account))
 The order matters. For example, check the user before you read the body, so a stranger can't make you read their upload:
 
 ```js
-POST('/posts', requireUser(withBody({}, createPost)))
+POST('/photos', requireUser(withUpload({}, savePhoto)))
 ```
 
 ### Composing them

@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Security
+
+- `@octoris/multipart` can be stopped by a broken upload, and doesn't check the size of a whole file. Please use the built in `withUpload` instead
+
+### New
+
+- `withUpload` reads forms with files, still without any dependencies
+
 ## v0.5.0
 
 Octoris is back, and it's a whole new version! Routes, requests and responses are plain data now, and everything else is a function.

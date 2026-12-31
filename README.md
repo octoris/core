@@ -129,7 +129,7 @@ Did you run into an error that wasn't helpful? [Let us know](https://github.com/
 |---|---|
 | [Getting started](https://octoris.dusty.codes/getting-started.html) | Build a small api, from an empty folder to a test |
 | [Routes](https://octoris.dusty.codes/routes.html) | Paths, params and groups |
-| [Requests and responses](https://octoris.dusty.codes/requests-and-responses.html) | Reading bodies, and sending JSON, pages, redirects and streams |
+| [Requests and responses](https://octoris.dusty.codes/requests-and-responses.html) | Reading bodies and uploads, and sending JSON, pages, redirects and streams |
 | [Middleware](https://octoris.dusty.codes/middleware.html) | Logging, logins and anything else around your handlers |
 | [Static files](https://octoris.dusty.codes/static-files.html) | Serving files, websites and single page apps |
 | [Errors and shutting down](https://octoris.dusty.codes/errors-and-shutting-down.html) | What happens when things go wrong |
@@ -168,15 +168,6 @@ These work without any setup:
 Every change is tested by [attacking a real server](https://github.com/octoris/core/blob/main/tests/hostile.spec.js) with random garbage, hidden requests, injected headers, prototype pollution and input that is made to be slow.
 
 However, Octoris has not had a professional security audit. Things like authentication, rate limiting and security headers are up to your app.
-
-## Official Middleware
-
-Here is a list of official released middleware for Octoris
-
-> [!NOTE]
-> This was made for Octoris 0.4 and is being updated, it does not work with the api above yet. Static files and body parsing are built in now.
-
-- [multipart](https://github.com/octoris/multipart)
 
 ## Contribute
 

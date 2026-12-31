@@ -11,7 +11,7 @@ This guide shows what changed and what to use instead.
 - You can only import from `octoris` itself, not from files inside of it
 - `@octoris/body-parser` is now [built in](#request-bodies)
 - `@octoris/static` is now [built in](#static-files)
-- `@octoris/multipart` was made for 0.4 and does not work with the new api yet
+- `@octoris/multipart` is now [built in](#file-uploads)
 
 > [!CAUTION]
 > Please move away from `@octoris/static` as soon as you can. It lets anyone read files outside of the public folder
@@ -184,6 +184,27 @@ withBody({ limit: 1_000_000 }, router(routes))
 - Forms no longer turn `a[b]=1` into nested objects, the field is just named `a[b]`
 - Compressed bodies are not supported and get a 415
 - Broken or oversized bodies get a 400 or 413 instead of a 500
+
+## File uploads
+
+`withUpload` replaces `@octoris/multipart`:
+
+```js
+// Before
+composeRoutes({}, routes, [multipart({ maxSize: 5, uploadDir: './tmp' })])
+
+// After
+POST('/photos', withUpload({ limit: 5_000_000 }, savePhoto))
+```
+
+- `files` is an object with a list for every name in the form, instead of one list with everything
+- Each file is a normal `File`. Use `file.name` instead of `filename`, and `await file.bytes()` instead of `data`
+- `maxSize` is now `limit`. It is a number of bytes for the whole form, and it is 10 MB by default
+- `uploadDir` was removed, [save the files in your handler](03-requests-and-responses.md#file-uploads) and pick your own names for them
+- `mimeTypes` was removed, because users can send any type they want. You can still look at `file.type` in your handler
+
+> [!CAUTION]
+> `@octoris/multipart` did not check `maxSize` for the whole file, `uploadDir` could save only a part of it, and a broken upload could stop your server. Please move away from it as soon as you can
 
 ## Static files
 

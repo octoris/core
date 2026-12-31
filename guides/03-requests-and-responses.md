@@ -165,7 +165,52 @@ Every service does this a little differently, so look at their documentation for
 
 ### File uploads
 
-`withBody` leaves `multipart/form-data` alone, so `body` is not there for those requests. You can read them from `raw` with a package that parses uploads.
+A form with files needs `enctype="multipart/form-data"`, otherwise the browser only sends their names:
+
+```html
+<form action="/photos" method="post" enctype="multipart/form-data">
+  <input name="title">
+  <input name="photo" type="file">
+  <button>Upload</button>
+</form>
+```
+
+Read it with `withUpload`. The fields are in `body`, and the files are in `files`:
+
+```js
+import { randomUUID } from 'node:crypto'
+import { writeFile } from 'node:fs/promises'
+import { POST, json, withUpload } from 'octoris'
+
+async function savePhoto ({ body, files }) {
+  const [photo] = files.photo ?? []
+
+  if (!photo) {
+    return json(400, { error: 'Pick a photo first' })
+  }
+
+  const id = randomUUID()
+
+  await writeFile(`uploads/${id}`, photo.stream())
+
+  return json(201, { id, title: body.title })
+}
+
+POST('/photos', withUpload({ limit: 5_000_000 }, savePhoto))
+```
+
+There is a list of files for every name, because a user can pick more than one. A name without any files isn't there at all, that's what the `?? []` is for.
+
+Each one is a normal [`File`](https://developer.mozilla.org/en-US/docs/Web/API/File), with a `name`, `type` and `size`. Read it with `await photo.bytes()`, `await photo.text()` or `photo.stream()`.
+
+The `limit` is for the whole form with all of its files together, and is 10 MB by default. Users get the same 400, 413 and 415 as with `withBody`, and anything that isn't `multipart/form-data` is a 415.
+
+> [!WARNING]
+> The `name` and `type` of a file are whatever the user says they are. Don't use the name as a path, because `../../app.js` is a name too. And a `type` of `image/png` doesn't mean that it's really an image
+
+The whole form is kept in memory while your handler runs, so keep the limit as low as you can, and [check who the user is](04-middleware.md#using-more-than-one) before you read it. For really large files, like videos, let the browser send them straight to a storage service instead.
+
+Do you want to show the files to other users? Then read [how to serve uploads](05-static-files.md#what-it-doesnt-do) safely.
 
 ## Responses
 

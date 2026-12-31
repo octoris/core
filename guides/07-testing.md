@@ -66,6 +66,7 @@ await app({
 ```
 
 - **`body`** goes straight to your handler, `withBody` leaves it alone in a test. Give it the parsed value, not a string of JSON
+- **`files`** works the same for `withUpload`, like `{ photo: [new File(['abc'], 'cat.png')] }`
 - **`query`** is an object, like `{ page: '2' }`. Don't put it in the `path`
 - **`headers`** need their names in lower case
 

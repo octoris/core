@@ -8,6 +8,7 @@
       "lib/cookies.js",
       "lib/middleware.js",
       "lib/body.js",
+      "lib/upload.js",
       "lib/cors.js",
       "lib/origin.js",
       "lib/static.js",
