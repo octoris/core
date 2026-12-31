@@ -105,7 +105,7 @@ const app = router([
 ```
 
 Give the handler a copy with `{ ...request, user }`, instead of changing the request itself.
-After all, direct mutations can be stinky, and this keeps a handler seeing only whats given to it.
+After all, direct mutations can be stinky, and this keeps a handler seeing only what's given to it.
 
 ## Taking options
 

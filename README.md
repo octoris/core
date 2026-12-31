@@ -158,7 +158,7 @@ For most apps, the difference is far smaller than a single database query, you c
 
 These work without any setup:
 
-- Request bodies have a size limit, and uploads that go over it are stopped early
+- Request bodies have a size limit, and anything over it is thrown away instead of kept in memory
 - Static files can't be used to read anything outside of their folder, and hidden files stay hidden
 - When a handler throws, users never see the error itself
 - Values in an `html` template are escaped, so users can't add their own scripts to your pages

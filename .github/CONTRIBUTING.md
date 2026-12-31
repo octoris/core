@@ -4,11 +4,11 @@ I am open to, and grateful for, any contributions made to this project.
 
 Please abide by the linter setup which uses [neostandard](https://github.com/neostandard/neostandard) rules, you can check them with `npm run lint`
 
-Please make sure all PRs are pointed at the `main` branch
+Please make sure all PRs are pointed at the `development` branch
 
 ## Commit Messages
 
-Please write and use meaningful and helpful commit messages for your contributions and changes. I am currently not using it, but please feel free to use [commitizen](https://www.npmjs.com/package/commitizen) if you're more comfortable or prefer to use it
+Please write and use meaningful and helpful commit messages for your contributions and changes. Start them with a simple label that says what kind of change it is, like `Added:`, `Updated:`, `Fixed:`, `Removed:` or `Chore:`
 
 ## Testing
 
@@ -31,5 +31,6 @@ The [documentation site](https://octoris.dusty.codes) is made from the comments 
 
 1. Add the changes to `CHANGELOG.md`
 2. Set the version with `npm version <version> --no-git-tag-version`, commit it and push
-3. When CI is done, publish with `npm publish`
-4. Tag the commit, like `v0.5.0`, and push the tag
+3. Merge `development` into `main` with a PR, this also updates the documentation site
+4. When CI is done, publish with `npm publish`
+5. Tag the commit on `main`, like `v0.5.0`, and push the tag

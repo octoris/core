@@ -1,6 +1,6 @@
 {
   "name": "octoris",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "A functional and friendly node http framework",
   "scripts": {
     "test": "node --test \"tests/**/*.spec.js\"",
@@ -14,9 +14,7 @@
     "lint": "eslint .",
     "test:cov": "node --test --experimental-test-coverage --test-coverage-include=\"lib/**\" --test-coverage-exclude=\"lib/_internals/**\" --test-coverage-lines=85 --test-coverage-functions=90 --test-coverage-branches=85 \"tests/**/*.spec.js\"",
     "notes": "node examples/notes/index.js",
-    "html": "node examples/simple-html/index.js",
-    "ac": "git add . && npx git-cz",
-    "commit": "npx git-cz"
+    "html": "node examples/simple-html/index.js"
   },
   "repository": {
     "type": "git",

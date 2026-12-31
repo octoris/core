@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import http from 'node:http'
+import net from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { POST, json, listen, router, send, withBody, withUpload } from 'octoris'
@@ -134,24 +135,43 @@ test('withUpload() counts all files together for the limit, 10 MB by default', a
   assert.equal((await post(makeForm(['a', half], ['b', half], ['c', half]))).status, 413)
 })
 
-test('withUpload() stops an upload that never ends', async t => {
-  const { url, close } = await listen({ port: 0 }, withUpload({ limit: 1000 }, echo))
+test('withUpload() lets the 413 reach users that are still sending', async t => {
+  const post = await start(t, withUpload({ limit: 1000 }, echo))
+
+  // Closing the connection too early only goes wrong some of the time, so try it more than once
+  for (const size of [2000, 200_000, 20_000_000]) {
+    for (let i = 0; i < 5; i++) {
+      assert.equal((await post(makeForm(['a', '1'], ['b', new File(['x'.repeat(size)], 'b')]))).status, 413, `${size} bytes`)
+    }
+  }
+})
+
+test('withUpload() stops an upload that never ends', { timeout: 10_000 }, async t => {
+  const { server, close } = await listen({ port: 0 }, withUpload({ limit: 1000 }, echo))
+  const head = `POST / HTTP/1.1\r\nHost: a\r\nContent-Type: ${type}\r\n`
+  // One chunk of a million bytes, in the format for bodies without a length
+  const chunk = `f4240\r\n${'x'.repeat(1_000_000)}\r\n`
 
   t.after(close)
 
-  const req = http.request(url, { method: 'POST', headers: { 'content-type': type } })
-  const timer = setInterval(() => req.write('x'.repeat(500)), 1)
+  for (const length of ['Transfer-Encoding: chunked', 'Content-Length: 999999999999']) {
+    // A normal client stops sending when it gets an answer, this one does not care
+    const socket = net.connect(server.address().port)
+    let answer = ''
 
-  t.after(() => clearInterval(timer))
-  // Writing to a connection that is being closed is expected to fail
-  req.on('error', () => {})
+    function send () {
+      while (!socket.destroyed && socket.write(chunk));
+    }
 
-  const closed = once(req, 'close')
-  const [res] = await once(req, 'response')
+    socket.on('error', () => {})
+    socket.on('data', data => { answer += data })
+    socket.on('drain', send)
+    socket.write(`${head}${length}\r\n\r\n`)
+    send()
+    await new Promise(resolve => socket.on('close', resolve))
 
-  assert.equal(res.statusCode, 413)
-  res.resume()
-  await closed
+    assert.match(answer, /^HTTP\/1\.1 413 /, length)
+  }
 })
 
 test('withUpload() stays quiet when the user leaves during an upload', async t => {
