@@ -1,6 +1,5 @@
-import { GET, POST, group, redirect, withBody, withHeaders, wrap } from 'octoris'
+import { GET, POST, group, pickText, redirect, withBody, withHeaders, wrap } from 'octoris'
 import { requireUser } from '../middleware.js'
-import { readFields } from '../pages/forms.js'
 import { notFoundPage } from '../pages/page.js'
 import { withNote } from './middleware.js'
 import { checkNote, createNote, deleteNote, findSharedNote, shareNote, unshareNote, updateNote } from './notes.js'
@@ -13,7 +12,7 @@ const withForm = withBody({ limit: 200_000 })
  * @sig readNote : Request -> { title : String, text : String }
  */
 function readNote ({ body }) {
-  const { title, text } = readFields(['title', 'text'], body)
+  const { title, text } = pickText(['title', 'text'], body)
 
   return { title: title.trim(), text: text.replaceAll('\r\n', '\n') }
 }

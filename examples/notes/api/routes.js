@@ -1,9 +1,8 @@
-import { DELETE, GET, POST, PUT, group, json, send, withBody, withHeaders, wrap } from 'octoris'
+import { DELETE, GET, POST, PUT, group, json, pickText, send, withBody, withHeaders, wrap } from 'octoris'
 import { createSession, deleteSession, findByToken } from '../accounts/sessions.js'
 import { findByLogin } from '../accounts/users.js'
 import { withNote } from '../notes/middleware.js'
 import { checkNote, createNote, deleteNote, listNotes, updateNote } from '../notes/notes.js'
-import { readFields } from '../pages/forms.js'
 
 const withJson = withBody({ limit: 200_000 })
 
@@ -41,7 +40,7 @@ function withToken (db) {
  */
 export function apiRoutes (db) {
   async function logIn ({ body }) {
-    const user = await findByLogin(db, readFields(['name', 'password'], body))
+    const user = await findByLogin(db, pickText(['name', 'password'], body))
 
     return user
       ? json(201, { token: createSession(db, user) })
@@ -59,7 +58,7 @@ export function apiRoutes (db) {
   }
 
   function create ({ user, body }) {
-    const note = readFields(['title', 'text'], body)
+    const note = pickText(['title', 'text'], body)
     const errors = checkNote(note)
 
     if (Object.keys(errors).length > 0) {
@@ -72,7 +71,7 @@ export function apiRoutes (db) {
   }
 
   function update ({ note, body }) {
-    const changed = readFields(['title', 'text'], body)
+    const changed = pickText(['title', 'text'], body)
     const errors = checkNote(changed)
 
     return Object.keys(errors).length > 0

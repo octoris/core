@@ -1,5 +1,4 @@
-import { GET, POST, redirect, withBody } from 'octoris'
-import { readFields } from '../pages/forms.js'
+import { GET, POST, pickText, redirect, withBody } from 'octoris'
 import { logInPage, signUpPage } from './pages.js'
 import { endSession, startSession } from './sessions.js'
 import { checkAccount, createUser, findByLogin } from './users.js'
@@ -20,7 +19,7 @@ function onlyGuests (handler) {
  */
 export function accountRoutes (db) {
   async function signUp ({ body }) {
-    const account = readFields(['name', 'password'], body)
+    const account = pickText(['name', 'password'], body)
     const errors = checkAccount(account)
 
     if (Object.keys(errors).length > 0) {
@@ -35,7 +34,7 @@ export function accountRoutes (db) {
   }
 
   async function logIn ({ body }) {
-    const account = readFields(['name', 'password'], body)
+    const account = pickText(['name', 'password'], body)
     const user = await findByLogin(db, account)
 
     return user

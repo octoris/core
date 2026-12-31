@@ -56,6 +56,7 @@ test('the api says what is wrong', async () => {
   }
 
   assert.deepEqual((await call('GET', '/nope')).data, { error: 'There is nothing here' })
+  assert.deepEqual((await call('PATCH', '/notes')).data, { error: 'PATCH is not allowed here' })
   assert.equal((await app({ method: 'POST', path: '/api/session', body: { ...jim, password: 'nope' } })).status, 401)
 })
 

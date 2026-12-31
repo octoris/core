@@ -1,4 +1,4 @@
-import { redirect, send, withHeaders } from 'octoris'
+import { json, redirect, send, withHeaders } from 'octoris'
 import { findUser } from './accounts/sessions.js'
 
 /**
@@ -42,5 +42,27 @@ export function withSameOrigin (handler) {
     return isReading || ['same-origin', 'none'].includes(from)
       ? handler(request)
       : send(403, 'This form was sent from another website')
+  }
+}
+
+/**
+ * Checks if a request is from a program, those want json instead of a page
+ * @sig isApi : Request -> Boolean
+ */
+export function isApi ({ path }) {
+  return path.startsWith('/api/')
+}
+
+/**
+ * Octoris answers some requests by itself, like one with broken json. A program wants those as json too
+ * @sig withApiErrors : Handler -> Handler
+ */
+export function withApiErrors (handler) {
+  return async request => {
+    const response = await handler(request)
+
+    return isApi(request) && response.reason
+      ? withHeaders({ ...response.headers, 'content-type': 'application/json' }, json(response.status, { error: response.reason }))
+      : response
   }
 }

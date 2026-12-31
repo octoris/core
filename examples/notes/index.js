@@ -1,7 +1,8 @@
 import path from 'node:path'
 import { html, json, listen } from 'octoris'
-import { createApp, isApi } from './app.js'
+import { createApp } from './app.js'
 import { openDatabase } from './database.js'
+import { isApi } from './middleware.js'
 import { page } from './pages/page.js'
 
 const db = openDatabase(process.env.DATABASE ?? path.join(import.meta.dirname, 'notes.db'))
