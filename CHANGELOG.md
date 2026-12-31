@@ -2,15 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## v0.6.0
+
+File uploads are built in now! Nothing in your app has to change when you come from 0.5.
 
 ### Security
 
-- `@octoris/multipart` can be stopped by a broken upload, and doesn't check the size of a whole file. Please use the built in `withUpload` instead
+- `@octoris/multipart` can be stopped by a broken upload, and doesn't check the size of a whole file. It is deprecated, please use the built in `withUpload` instead
 
 ### New
 
-- `withUpload` reads forms with files, still without any dependencies
+- `withUpload` reads forms with files, still without any dependencies. It has a [limit for the whole form](https://octoris.dusty.codes/requests-and-responses.html#file-uploads), which is 10 MB by default
+- A guide on [writing middleware](https://octoris.dusty.codes/writing-middleware.html), with how to remember things between requests and how to share it on npm
+- The guide shows how to save [large files](https://octoris.dusty.codes/requests-and-responses.html#large-files) without keeping them in memory
 
 ## v0.5.0
 
