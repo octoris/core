@@ -20,45 +20,45 @@
   </style>
   <rect class="surface" width="720" height="530" rx="8"/>
   <text class="title" x="24" y="32">Time to find one of 91 routes</text>
-  <text class="muted" x="24" y="52">Nanoseconds, 1000 of these is 1 µs, lower is better · Node.js 24.21.0 · 2026-12-30</text>
+  <text class="muted" x="24" y="52">Nanoseconds, 1000 of these is 1 µs, lower is better · Node.js 24.21.0 · 2026-12-31</text>
   <text class="group" x="112" y="90">root</text>
   <text class="group" x="102" y="118" text-anchor="end">octoris</text>
-  <path class="main" d="M112 106h39.4q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="group" x="163.4" y="118">28</text>
+  <path class="main" d="M112 106h43.6q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="group" x="167.6" y="118">34</text>
   <text class="muted" x="102" y="140" text-anchor="end">find-my-way</text>
-  <path class="bar" d="M112 128h33.2q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="157.2" y="140">24</text>
+  <path class="bar" d="M112 128h33.8q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="157.8" y="140">27</text>
   <path class="axis" d="M112 103V147"/>
   <text class="group" x="112" y="178">static</text>
   <text class="group" x="102" y="206" text-anchor="end">octoris</text>
-  <path class="main" d="M112 194h169.8q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="group" x="293.8" y="206">112</text>
+  <path class="main" d="M112 194h158.3q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="group" x="282.3" y="206">116</text>
   <text class="muted" x="102" y="228" text-anchor="end">find-my-way</text>
-  <path class="bar" d="M112 216h126.3q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="250.3" y="228">84</text>
+  <path class="bar" d="M112 216h123.3q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="247.3" y="228">91</text>
   <path class="axis" d="M112 191V235"/>
   <text class="group" x="112" y="266">param</text>
   <text class="group" x="102" y="294" text-anchor="end">octoris</text>
-  <path class="main" d="M112 282h295.4q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="group" x="419.4" y="294">193</text>
+  <path class="main" d="M112 282h277.2q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="group" x="401.2" y="294">201</text>
   <text class="muted" x="102" y="316" text-anchor="end">find-my-way</text>
-  <path class="bar" d="M112 304h199.2q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="323.2" y="316">131</text>
+  <path class="bar" d="M112 304h187.7q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="311.7" y="316">137</text>
   <path class="axis" d="M112 279V323"/>
   <text class="group" x="112" y="354">two params</text>
   <text class="group" x="102" y="382" text-anchor="end">octoris</text>
   <path class="main" d="M112 370h508.0q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="group" x="632.0" y="382">330</text>
+  <text class="group" x="632.0" y="382">366</text>
   <text class="muted" x="102" y="404" text-anchor="end">find-my-way</text>
-  <path class="bar" d="M112 392h289.2q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="413.2" y="404">189</text>
+  <path class="bar" d="M112 392h271.6q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="395.6" y="404">197</text>
   <path class="axis" d="M112 367V411"/>
   <text class="group" x="112" y="442">missing</text>
   <text class="group" x="102" y="470" text-anchor="end">octoris</text>
-  <path class="main" d="M112 458h295.4q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="group" x="419.4" y="470">193</text>
+  <path class="main" d="M112 458h274.4q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="group" x="398.4" y="470">199</text>
   <text class="muted" x="102" y="492" text-anchor="end">find-my-way</text>
-  <path class="bar" d="M112 480h55.0q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="" x="179.0" y="492">38</text>
+  <path class="bar" d="M112 480h50.6q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="" x="174.6" y="492">39</text>
   <path class="axis" d="M112 455V499"/>
 </svg>

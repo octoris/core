@@ -39,7 +39,7 @@ Plain Node.js does as little as possible, without a router or error handling. It
 Looks up paths without a server, compared with [find-my-way](https://github.com/delvedor/find-my-way), the router Fastify uses.
 ![Time to find a route](results/router.svg)
 
-find-my-way is faster, but this is a very small part of a request. The difference for a route that exists is around 0.1 µs, while the whole request takes 20 to 40 µs. Octoris uses a simpler tree, because less code is easier to check and to change.
+find-my-way is faster, but this is a very small part of a request. The difference for a route that exists is less than 0.2 µs, while the whole request takes 20 to 40 µs. Octoris uses a simpler tree, because less code is easier to check and to change.
 
 A missing route takes longer because Octoris looks a second time, to tell a wrong method (405) apart from a wrong path (404).
 
