@@ -215,7 +215,9 @@ listen({ port: 3000 }, withSameOrigin({}, app))
 
 - Everyone can still read, so links to your website keep working. This is why a `GET` should never change anything
 - When something like a `POST` or `DELETE` comes from another website, your handler doesn't run and the answer is a 403
-- Only browsers say where a request comes from, so programs like `curl` aren't refused
+- Programs like `curl` aren't refused, since we only need to worry about the browser where the cookie lives
+
+This doesn't replace checking who the user is. A stranger with `curl` has no cookie, so `requireUser` is what stops them.
 
 If you use cookies to log in, you want this one. `withCookie` already keeps most of these requests from having the cookie, and this also stops the ones that are left, like those from another subdomain.
 
