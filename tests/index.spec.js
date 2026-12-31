@@ -6,7 +6,8 @@ import * as octoris from 'octoris'
 test('octoris exports the public api', () => {
   assert.deepEqual(Object.keys(octoris).sort(), [
     'DELETE', 'GET', 'HEAD', 'OPTIONS', 'PATCH', 'POST', 'PUT', 'TRACE',
-    'group', 'json', 'listen', 'redirect', 'router', 'send', 'serveStatic', 'toListener', 'withBody', 'withHeaders'
+    'compose', 'group', 'json', 'listen', 'redirect', 'router', 'send', 'serveStatic', 'toListener',
+    'withBody', 'withHeaders', 'wrap'
   ])
 })
 

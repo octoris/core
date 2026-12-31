@@ -4,6 +4,7 @@
       "lib/app.js",
       "lib/routes.js",
       "lib/responses.js",
+      "lib/middleware.js",
       "lib/body.js",
       "lib/static.js",
       "lib/server.js",

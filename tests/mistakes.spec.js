@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { GET, group, json, listen, redirect, router, send, serveStatic, toListener, withBody, withHeaders } from '../lib/index.js'
+import { GET, compose, group, json, listen, redirect, router, send, serveStatic, toListener, withBody, withHeaders, wrap } from '../lib/index.js'
 
 function home () {
   return send(200, 'home')
@@ -44,6 +44,20 @@ test('router() and group() explain what is wrong with a list', () => {
   explains(() => router([home]), /item 1 is a function/)
   explains(() => group('/a', GET('/b', home)), /list of routes for group/)
   explains(() => group('/a', [null]), /item 1 is null/)
+})
+
+test('compose() and wrap() explain what is wrong with middleware', () => {
+  function withLogging (handler) {
+    return request => handler(request)
+  }
+
+  explains(() => compose(withLogging, undefined), /middleware for compose, but I got undefined/, /Hint: Is the middleware imported/)
+  explains(() => compose([withLogging]), /Hint: Leave out the \[ and \]/)
+  explains(() => compose(withLogging)(), /handler for the middleware made by compose, but I got undefined/)
+  explains(() => compose(home)(home), /middleware home in compose has to give back a handler/, /Did a handler end up in here/)
+  explains(() => wrap(async () => home, [GET('/', home)]), /gave back a promise/, /Only the function inside/)
+  explains(() => wrap([GET('/', home)], withLogging), /middleware for wrap, but I got/, /The middleware comes first/)
+  explains(() => wrap(withLogging, GET('/', home)), /list of routes for wrap/, / {4}wrap\(requireUser/, /Put \[ and \]/)
 })
 
 test('routes explain paths that could never match', () => {

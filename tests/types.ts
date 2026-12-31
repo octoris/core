@@ -1,7 +1,7 @@
 // Checked by npm run test:types and never run. A line under @ts-expect-error has to be a type error.
 import http from 'node:http'
-import { GET, POST, group, json, listen, redirect, router, send, serveStatic, toListener, withBody, withHeaders } from 'octoris'
-import type { Handler, OctorisRequest, OctorisResponse, Route } from 'octoris'
+import { GET, POST, compose, group, json, listen, redirect, router, send, serveStatic, toListener, withBody, withHeaders, wrap } from 'octoris'
+import type { Handler, Middleware, OctorisRequest, OctorisResponse, Route } from 'octoris'
 
 type User = { name: string }
 
@@ -45,6 +45,23 @@ function withLogging (handler: Handler): Handler {
 
 GET('/me', withUser(({ user }) => json(200, user.name)))
 GET('/users/:id', ({ params, user }: OctorisRequest<'/users/:id'> & { user: User }) => json(200, params.id + user.name))
+
+// Composed middleware knows what each one adds, and keeps the params
+const requireUser: Middleware<{ user: User }> = handler => request => handler({ ...request, user: { name: 'jim' } })
+function withId<Req extends OctorisRequest> (handler: Handler<Req & { id: number }>): Handler<Req> {
+  return request => handler({ ...request, id: 1 })
+}
+const withAll = compose(withLogging, requireUser, withBody({}), withId)
+POST('/users/:name', withAll(({ params, user, id, body }) => json(200, [params.name.length, user.name, id.toFixed(), body])))
+POST('/users/:name', compose(withAll, withLogging)(({ user }) => json(200, user.name)))
+// @ts-expect-error users have no age
+GET('/', withAll(({ user }) => json(200, user.age)))
+// @ts-expect-error a list has to be spread
+compose([withLogging])
+const wrapped: Route[] = wrap(withAll, [GET('/', () => send(200, 'a')), group('/b', [])])
+wrap(withLogging)(wrapped)
+// @ts-expect-error the middleware comes first
+wrap(wrapped, withLogging)
 
 // Groups can be nested or spread
 const app = router([
