@@ -17,6 +17,9 @@
     "scripts/jsdoc-types.cjs",
     "node_modules/pinet/tags.js"
   ],
+  "markdown": {
+    "idInHeadings": true
+  },
   "opts": {
     "encoding": "utf8",
     "template": "node_modules/pinet",
