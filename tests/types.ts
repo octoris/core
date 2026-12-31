@@ -1,6 +1,6 @@
 // Checked by npm run test:types and never run. A line under @ts-expect-error has to be a type error.
 import http from 'node:http'
-import { GET, POST, compose, group, html, json, listen, parseCookies, redirect, router, send, serveStatic, toListener, unsafeHtml, withBody, withCookie, withHeaders, withoutCookie, wrap } from 'octoris'
+import { GET, POST, compose, group, html, json, listen, parseCookies, redirect, router, send, serveStatic, toListener, unsafeHtml, withBody, withCookie, withCors, withHeaders, withoutCookie, wrap } from 'octoris'
 import type { Handler, Middleware, OctorisRequest, OctorisResponse, Route } from 'octoris'
 
 type User = { name: string }
@@ -132,3 +132,9 @@ withoutCookie({ name: 'theme' }, json(200, 1)).status.toFixed()
 withCookie({ name: 'theme' }, json(200, 1))
 // @ts-expect-error a cookie does not have this option
 withCookie({ name: 'theme', value: 'dark', expires: new Date() }, json(200, 1))
+
+// Cors
+listen({ port: 0 }, withCors({ origin: ['https://a.example'], credentials: true }, router([])))
+compose(withCors({ origin: '*' }), withBody({}))(getUser)
+// @ts-expect-error an origin is missing
+withCors({}, router([]))
