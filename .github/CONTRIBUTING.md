@@ -2,9 +2,9 @@
 
 I am open to, and grateful for, any contributions made to this project.
 
-Please abide by the linter setup which uses [Standardjs](http://standardjs.com) rules
+Please abide by the linter setup which uses [neostandard](https://github.com/neostandard/neostandard) rules, you can check them with `npm run lint`
 
-Please make sure all PRs are pointed at and processed through the main Development branch
+Please make sure all PRs are pointed at the `main` branch
 
 ## Commit Messages
 
@@ -16,7 +16,7 @@ Tests use the [Node.js built-in test runner](https://nodejs.org/api/test.html). 
 
 ## Documentation
 
-Since this project is still in it's planning phase documentation rules will follow in kind
+The [documentation site](https://octoris.dusty.codes) is made from the comments in `lib` and the files in `guides`. When you change how something works, please update those too. You can look at the result with `npm run docs:serve`
 
 ## Developing
 
@@ -29,4 +29,7 @@ Since this project is still in it's planning phase documentation rules will foll
 
 ## Releasing
 
-Since the project is still in its planning phases the release plan will develop at a later date
+1. Add the changes to `CHANGELOG.md`
+2. Set the version with `npm version <version> --no-git-tag-version`, commit it and push
+3. When CI is done, publish with `npm publish`
+4. Tag the commit, like `v0.5.0`, and push the tag
