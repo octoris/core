@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { GET, POST, json, listen, router, send, withBody, withCors } from '../lib/index.js'
+import { GET, POST, json, listen, router, send, withBody, withCors } from '../../lib/index.js'
 
 const site = 'https://a.example'
 const app = router([GET('/', () => send(200, 'home')), POST('/', () => json(201, 1))])

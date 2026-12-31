@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { GET, POST } from '../lib/routing/routes.js'
-import { buildTree, match } from '../lib/routing/tree.js'
+import { GET, POST } from '../../lib/routing/routes.js'
+import { buildTree, match } from '../../lib/routing/tree.js'
 
 /**
  * Compares the route tree with a much simpler and slower way to find a route, for a lot

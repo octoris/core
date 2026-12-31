@@ -5,10 +5,10 @@ import http from 'node:http'
 import { Readable } from 'node:stream'
 import { text } from 'node:stream/consumers'
 import { setTimeout } from 'node:timers/promises'
-import { router } from '../lib/routing/router.js'
-import { json, redirect, send, withHeaders } from '../lib/responses/responses.js'
-import { GET, POST } from '../lib/routing/routes.js'
-import { listen } from '../lib/server/server.js'
+import { router } from '../../lib/routing/router.js'
+import { json, redirect, send, withHeaders } from '../../lib/responses/responses.js'
+import { GET, POST } from '../../lib/routing/routes.js'
+import { listen } from '../../lib/server/server.js'
 
 // Starts an app on a free port and stops it again once the test is done
 async function start (t, routes, options) {

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { GET, POST, compose, group, json, router, send, withBody, withHeaders, wrap } from '../lib/index.js'
+import { GET, POST, compose, group, json, router, send, withBody, withHeaders, wrap } from '../../lib/index.js'
 
 function home () {
   return send(200, 'home')

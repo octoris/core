@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { GET, POST, compose, router, send, withCors, withSameOrigin } from '../lib/index.js'
+import { GET, POST, compose, router, send, withCors, withSameOrigin } from '../../lib/index.js'
 
 const app = router([GET('/', () => send(200, 'read')), POST('/', () => send(200, 'changed'))])
 const friend = 'https://friend.example'

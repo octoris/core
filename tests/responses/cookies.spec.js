@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { GET, listen, parseCookies, router, send, withCookie, withHeaders, withoutCookie } from '../lib/index.js'
+import { GET, listen, parseCookies, router, send, withCookie, withHeaders, withoutCookie } from '../../lib/index.js'
 
 const ok = send(200, 'ok')
 const safe = 'Path=/; HttpOnly; Secure; SameSite=Lax'

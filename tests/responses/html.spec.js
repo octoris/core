@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { html, json, send, unsafeHtml } from '../lib/index.js'
+import { html, json, send, unsafeHtml } from '../../lib/index.js'
 
 const evil = '"\'><script>alert(1)</script>&'
 const escaped = '&quot;&#39;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&amp;'

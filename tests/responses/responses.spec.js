@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
-import { json, redirect, send, withHeaders } from '../lib/responses/responses.js'
+import { json, redirect, send, withHeaders } from '../../lib/responses/responses.js'
 
 test('send(status, body) describes a text response', () => {
   assert.deepEqual(send(200, 'Hello'), {
