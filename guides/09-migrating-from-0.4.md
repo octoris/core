@@ -10,8 +10,11 @@ This guide shows what changed and what to use instead.
 - Octoris is an ES module. `import` is recommended, but `require('octoris')` still works
 - You can only import from `octoris` itself, not from files inside of it
 - `@octoris/body-parser` is now [built in](#request-bodies)
-- `@octoris/static` is now [built in](#static-files). Please move away from the old package, it lets anyone read files outside of the public folder
+- `@octoris/static` is now [built in](#static-files)
 - `@octoris/multipart` was made for 0.4 and does not work with the new api yet
+
+> [!CAUTION]
+> Please move away from `@octoris/static` as soon as you can. It lets anyone read files outside of the public folder
 
 ## The same app, before and after
 
@@ -76,7 +79,8 @@ console.log(`Server listening on ${url}`)
 
 ## Watch out for these
 
-These changes are easy to miss because the function names stayed the same:
+> [!WARNING]
+> These changes are easy to miss, because the function names stayed the same
 
 - **`json` turns data into a string for you.** Remove your own `JSON.stringify` calls, or the data gets encoded twice
 - **`redirect` takes a status first.** `redirect('/login', '')` is now `redirect(302, '/login')`
@@ -95,7 +99,7 @@ These changes are easy to miss because the function names stayed the same:
 | `concatRoutes([root], routes)` | `group('/root', routes)` |
 | `composeRoutes(options, routes, middleware)` | `router(routes)` |
 
-Put a `group` right next to your other routes:
+A `group` goes right next to your [other routes](02-routes.md#groups):
 
 ```js
 const app = router([
@@ -200,36 +204,13 @@ GET('/public/*', serveStatic({ root: 'public' }))
 
 ## Logging and errors
 
-The `logger` option is gone. Wrap your app to log requests with any logger you like:
+The `logger` option is gone, so you can use any logger you like. Wrap your app in [middleware](04-middleware.md) to log every request, the first example in there does exactly that.
 
-```js
-function withLogging (handler) {
-  return async request => {
-    const response = await handler(request)
-
-    console.log(request.method, request.path, response.status)
-
-    return response
-  }
-}
-```
-
-Errors are printed and answered with a 500. Pass `onError` to `listen` to report them somewhere else, or to pick the response yourself:
-
-```js
-listen({
-  port: 3000,
-  onError: (error, request) => {
-    console.error(request.path, error)
-
-    return json(500, { error: 'Something went wrong' })
-  }
-}, app)
-```
+Errors are printed and answered with a 500. Pass `onError` to `listen` to [do something else](06-errors-and-shutting-down.md#when-a-handler-throws).
 
 ## Testing
 
-`debug.inject` is gone, call your app instead:
+`debug.inject` is gone, [call your app](07-testing.md) instead:
 
 ```js
 const response = await app({ method: 'GET', path: '/users/1' })

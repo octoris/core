@@ -271,7 +271,7 @@ However, Octoris has not had a professional security audit. Things like authenti
 
 The [documentation site](https://octoris.gitbook.io/octoris) still covers Octoris 0.4, and will be updated for the api above.
 
-Coming from an older version? Read [migrating from 0.4](docs/migrating-from-0.4.md).
+Coming from an older version? Read [migrating from 0.4](guides/09-migrating-from-0.4.md).
 
 ## Official Middleware
 
