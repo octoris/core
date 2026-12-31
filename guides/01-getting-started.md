@@ -216,4 +216,6 @@ That's most of Octoris: routes, handlers, and functions that wrap them.
 
 You can find every function with an example right here in these docs.
 
+To see how a bigger app fits together, have a look at the [notes example](https://github.com/octoris/core/tree/main/examples/notes). It has accounts, forms, a database and a JSON API.
+
 If something goes wrong along the way, read the error in your terminal, Octoris tries to tell you what happened and how to fix it.

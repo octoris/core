@@ -139,6 +139,8 @@ Did you run into an error that wasn't helpful? [Let us know](https://github.com/
 
 Every function is in the [documentation](https://octoris.dusty.codes/documentation.html), with an example.
 
+Want to see a whole app? The [notes example](https://github.com/octoris/core/tree/main/examples/notes) has accounts, forms, a database, a JSON API and tests.
+
 ## Performance
 
 ![Server time per request](https://raw.githubusercontent.com/octoris/core/main/benchmarks/results/requests.svg)
