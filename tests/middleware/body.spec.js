@@ -97,7 +97,7 @@ test('withBody() lets the 413 reach users that are still sending', async t => {
   }
 })
 
-test('withBody() stops an upload that never ends', async t => {
+test('withBody() stops an upload that never ends', { timeout: 10_000 }, async t => {
   const { server, close } = await listen({ port: 0 }, withBody({ limit: 1000 }, echo))
   const head = 'POST / HTTP/1.1\r\nHost: a\r\nContent-Type: text/plain\r\n'
   // One chunk of a million bytes, in the format for bodies without a length

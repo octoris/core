@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 
 - When a body is too large, the 413 now also reaches users that are still sending it. Some browsers showed a network error instead
+- Uploads that never end are now stopped on every route, also when nothing reads them, like for a 404
 
 ## v0.6.0
 

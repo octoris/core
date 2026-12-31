@@ -1,10 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { once } from 'node:events'
 import { createReadStream } from 'node:fs'
 import http from 'node:http'
+import net from 'node:net'
 import { Readable } from 'node:stream'
 import { text } from 'node:stream/consumers'
 import { setTimeout } from 'node:timers/promises'
+import { withBody } from '../../lib/middleware/body.js'
 import { router } from '../../lib/routing/router.js'
 import { json, redirect, send, withHeaders } from '../../lib/responses/responses.js'
 import { GET, POST } from '../../lib/routing/routes.js'
@@ -261,4 +264,99 @@ test('listen() rejects when the port is taken', async t => {
   const url = await start(t, [])
 
   await assert.rejects(listen({ port: Number(new URL(url).port) }, router([])), { code: 'EADDRINUSE' })
+})
+
+test('listen() stops uploads that never end, whatever the answer is', { timeout: 10_000 }, async t => {
+  const app = router([
+    GET('/', () => send(200, 'ok')),
+    POST('/account', () => json(401, {})),
+    POST('/users', withBody({}, () => send(200, 'ok'))),
+    POST('/throw', () => { throw new Error('Oh no') })
+  ])
+  const { server, close } = await listen({ port: 0, onError: () => send(500, '') }, app)
+  // One chunk of a million bytes, in the format for bodies without a length
+  const chunk = `f4240\r\n${'x'.repeat(1_000_000)}\r\n`
+
+  t.after(close)
+
+  for (const [path, status] of [['/account', 401], ['/nope', 404], ['/', 405], ['/users', 415], ['/throw', 500]]) {
+    const socket = net.connect(server.address().port)
+    let answer = ''
+
+    function sendMore () {
+      while (!socket.destroyed && socket.write(chunk));
+    }
+
+    socket.on('error', () => {})
+    socket.on('data', data => { answer += data })
+    socket.on('drain', sendMore)
+    socket.write(`POST ${path} HTTP/1.1\r\nHost: a\r\nContent-Type: image/png\r\nTransfer-Encoding: chunked\r\n\r\n`)
+    sendMore()
+    await new Promise(resolve => socket.on('close', resolve))
+
+    assert.ok(answer.startsWith(`HTTP/1.1 ${status} `), path)
+  }
+})
+
+test('listen() lets a handler answer first and read the body later', async t => {
+  const size = 60_000_000
+  const reads = {
+    '/data': raw => new Promise(resolve => {
+      let total = 0
+
+      raw.on('data', chunk => { total += chunk.length })
+      raw.on('end', () => resolve(total))
+    }),
+    '/for': async raw => {
+      let total = 0
+
+      for await (const chunk of raw) {
+        total += chunk.length
+      }
+
+      return total
+    }
+  }
+  let total
+  const { url, close } = await listen({ port: 0 }, ({ path, raw }) => {
+    total = reads[path](raw)
+
+    return send(202, '')
+  })
+
+  t.after(close)
+
+  for (const path of Object.keys(reads)) {
+    // Sends in parts, so the answer is there long before the end of the body
+    const req = http.request(url + path, { method: 'POST', headers: { 'content-length': size } })
+
+    req.on('error', () => {})
+    req.flushHeaders()
+
+    const [res] = await once(req, 'response')
+
+    assert.equal(res.statusCode, 202)
+    req.end(Buffer.alloc(size))
+    assert.equal(await total, size, path)
+    res.resume()
+  }
+})
+
+test('listen() can use a connection again after a body nobody read', async t => {
+  const agent = new http.Agent({ keepAlive: true, maxSockets: 1 })
+  const { url, close } = await listen({ port: 0 }, ({ headers }) => send(200, headers['x-name']))
+
+  t.after(close)
+  t.after(() => agent.destroy())
+
+  for (const name of ['first', 'second', 'third']) {
+    const req = http.request(url, { method: 'POST', agent, headers: { 'x-name': name } })
+
+    req.end('x'.repeat(200_000))
+
+    const [res] = await once(req, 'response')
+
+    assert.equal(await text(res), name)
+    assert.equal(req.reusedSocket, name !== 'first')
+  }
 })
