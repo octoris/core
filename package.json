@@ -4,6 +4,7 @@
   "description": "A functional and friendly node http framework",
   "scripts": {
     "test": "node --test \"tests/**/*.spec.js\"",
+    "test:examples": "node --test \"examples/**/*.spec.js\"",
     "test:types": "npm run build:types && tsc -p tests",
     "docs": "jsdoc -c jsdoc.json",
     "docs:serve": "npm run docs && node scripts/serve-docs.js",
@@ -12,6 +13,7 @@
     "lint:fix": "eslint . --fix",
     "lint": "eslint .",
     "test:cov": "node --test --experimental-test-coverage --test-coverage-include=\"lib/**\" --test-coverage-exclude=\"lib/_internals/**\" --test-coverage-lines=85 --test-coverage-functions=90 --test-coverage-branches=85 \"tests/**/*.spec.js\"",
+    "notes": "node examples/notes/index.js",
     "html": "node examples/simple-html/index.js",
     "ac": "git add . && npx git-cz",
     "commit": "npx git-cz",
