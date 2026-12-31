@@ -86,6 +86,24 @@ When a body can't be read, your handler doesn't run and the user gets one of the
 | 413 | The body is larger than the limit |
 | 415 | The content type is not supported, or the body is compressed |
 
+### Text from a form
+
+A user can leave out a field, send it twice, or send no body at all. `pickText` makes sure you always get strings:
+
+```js
+function createNote ({ body }) {
+  const { title, text } = pickText(['title', 'text'], body)
+
+  if (title.trim() === '') {
+    return json(400, { error: 'A note needs a title' })
+  }
+
+  return json(201, { title, text })
+}
+```
+
+A field that isn't there, or isn't text, is an empty string. Any other fields a user sends are left out. It works the same for the `query`.
+
 ### Changing the limit
 
 A body can be 1 MB by default. The `limit` is in bytes:

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import http from 'node:http'
 import { text } from 'node:stream/consumers'
-import { GET, POST, json, listen, router, send, withBody } from 'octoris'
+import { GET, POST, json, listen, pickText, router, send, withBody } from 'octoris'
 
 function echo ({ body }) {
   return json(200, { type: typeof body, body })
@@ -209,4 +209,16 @@ test('withBody() is curried and throws early when used wrong', () => {
   assert.equal(typeof withBody({ limit: 10 })(echo), 'function')
   assert.throws(() => withBody({ limit: '1mb' }, echo), { name: 'TypeError', message: /whole number of bytes/ })
   assert.throws(() => withBody(echo)({}), { name: 'TypeError', message: /options come first/ })
+})
+
+test('pickText() always gives strings, whatever a user sends', () => {
+  const names = ['title', 'text']
+
+  assert.deepEqual(pickText(names, { title: ' a ', text: 'b', admin: 'yes' }), { title: ' a ', text: 'b' })
+
+  for (const data of [undefined, null, 'title', 1, [], {}, { title: ['a', 'b'], text: { a: 1 } }, { title: null, text: 1 }]) {
+    assert.deepEqual(pickText(names)(data), { title: '', text: '' })
+  }
+
+  assert.deepEqual(pickText(['toString', 'constructor'], {}), { toString: '', constructor: '' })
 })

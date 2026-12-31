@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { GET, compose, group, json, listen, redirect, router, send, serveStatic, toListener, withBody, withHeaders, wrap } from '../lib/index.js'
+import { GET, compose, group, json, listen, pickText, redirect, router, send, serveStatic, toListener, withBody, withHeaders, wrap } from '../lib/index.js'
 
 function home () {
   return send(200, 'home')
@@ -132,6 +132,7 @@ test('withBody() explains missing options right away', () => {
   explains(() => withBody(home), /options for withBody, but I got a function/, /use \{\}/)
   explains(() => withBody(null, home), /got null/)
   explains(() => withBody({}, undefined), /handler for withBody/)
+  explains(() => pickText({ a: 'b' }, ['a']), /names of fields for pickText, but I got an object/, /The names come first/)
   explains(() => withBody({ limit: '1mb' }), /the string "1mb"/)
   explains(() => withBody({ keepBytes: 1 }), /keepBytes of withBody has to be true or false/)
 })
