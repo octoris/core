@@ -34,7 +34,7 @@ Each folder is about one part of the app, instead of one kind of file:
 | `index.js` | Opens the database and starts the server |
 | `app.js` | Puts all the routes and middleware together |
 | `database.js` | The tables |
-| `middleware.js` | Finding the user, security headers, and refusing forms from other websites |
+| `middleware.js` | Finding the user, security headers, and errors for the API |
 | `accounts/` | Signing up, logging in and logging out |
 | `notes/` | Writing, changing, deleting and sharing notes |
 | `api/` | The JSON API |

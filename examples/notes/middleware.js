@@ -1,4 +1,4 @@
-import { json, redirect, send, withHeaders } from 'octoris'
+import { json, redirect, withHeaders } from 'octoris'
 import { findUser } from './accounts/sessions.js'
 
 /**
@@ -27,22 +27,6 @@ export function withSecurity (handler) {
     'referrer-policy': 'same-origin',
     'x-content-type-options': 'nosniff'
   }, await handler(request))
-}
-
-/**
- * Refuses a form that was sent from another website. Browsers say where a request comes from,
- * and a website can not change that
- * @sig withSameOrigin : Handler -> Handler
- */
-export function withSameOrigin (handler) {
-  return request => {
-    const isReading = ['GET', 'HEAD', 'OPTIONS'].includes(request.method)
-    const from = request.headers?.['sec-fetch-site'] ?? 'none'
-
-    return isReading || ['same-origin', 'none'].includes(from)
-      ? handler(request)
-      : send(403, 'This form was sent from another website')
-  }
 }
 
 /**

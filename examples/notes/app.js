@@ -1,8 +1,8 @@
 import path from 'node:path'
-import { GET, compose, html, json, router, serveStatic, wrap } from 'octoris'
+import { GET, compose, html, json, router, serveStatic, withSameOrigin, wrap } from 'octoris'
 import { accountRoutes } from './accounts/routes.js'
 import { apiRoutes } from './api/routes.js'
-import { isApi, withApiErrors, withSameOrigin, withSecurity, withUser } from './middleware.js'
+import { isApi, withApiErrors, withSecurity, withUser } from './middleware.js'
 import { listNotes } from './notes/notes.js'
 import { listPage } from './notes/pages.js'
 import { noteRoutes } from './notes/routes.js'
@@ -38,5 +38,5 @@ export function createApp (db) {
     ])
   ], { notFound })
 
-  return compose(withSecurity, withApiErrors, withSameOrigin)(app)
+  return compose(withSecurity, withApiErrors, withSameOrigin({}))(app)
 }
