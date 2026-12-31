@@ -31,3 +31,6 @@ jobs:
 
       - name: Test and check coverage
         run: npm run test:cov
+
+      - name: Build docs
+        run: npm run docs

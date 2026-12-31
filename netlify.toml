@@ -1,0 +1,7 @@
+# Builds the documentation for https://octoris.dusty.codes
+[build]
+  command = "npm run docs"
+  publish = "site"
+
+[build.environment]
+  NODE_VERSION = "24"
