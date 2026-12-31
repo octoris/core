@@ -111,6 +111,7 @@ And if messaging ever changes or expands, the code will always be the same.
 | `OCTORIS_INVALID_BODY` | `send` or `json` got something it can't send |
 | `OCTORIS_INVALID_STATUS` | The status isn't one that can be used there |
 | `OCTORIS_INVALID_HEADERS` | `withHeaders` didn't get an object with headers |
+| `OCTORIS_INVALID_COOKIE` | A cookie has an option that can't work, or browsers would drop it |
 | `OCTORIS_INVALID_URL` | `redirect` didn't get a url |
 | `OCTORIS_INVALID_HTML` | `html` or `unsafeHtml` got something it can't show |
 | `OCTORIS_UNSAFE_HTML` | A value in an `html` template is in a place that can't be made safe |

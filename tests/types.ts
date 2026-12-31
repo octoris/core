@@ -1,6 +1,6 @@
 // Checked by npm run test:types and never run. A line under @ts-expect-error has to be a type error.
 import http from 'node:http'
-import { GET, POST, compose, group, html, json, listen, redirect, router, send, serveStatic, toListener, unsafeHtml, withBody, withHeaders, wrap } from 'octoris'
+import { GET, POST, compose, group, html, json, listen, parseCookies, redirect, router, send, serveStatic, toListener, unsafeHtml, withBody, withCookie, withHeaders, withoutCookie, wrap } from 'octoris'
 import type { Handler, Middleware, OctorisRequest, OctorisResponse, Route } from 'octoris'
 
 type User = { name: string }
@@ -123,3 +123,12 @@ send(200, html`<ul>${['a', 1].map(item => html`<li>${item}</li>`)}</ul>${unsafeH
 html`${Promise.resolve('a')}`
 // @ts-expect-error objects can not be shown
 html`${{ a: 1 }}`
+
+// Cookies
+const theme: string = parseCookies({ headers: {} }).theme ?? 'light'
+withCookie({ name: 'theme', value: theme, sameSite: 'strict' })(json(200, 1)).status.toFixed()
+withoutCookie({ name: 'theme' }, json(200, 1)).status.toFixed()
+// @ts-expect-error a value is missing
+withCookie({ name: 'theme' }, json(200, 1))
+// @ts-expect-error a cookie does not have this option
+withCookie({ name: 'theme', value: 'dark', expires: new Date() }, json(200, 1))

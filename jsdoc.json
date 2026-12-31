@@ -5,6 +5,7 @@
       "lib/routes.js",
       "lib/responses.js",
       "lib/html.js",
+      "lib/cookies.js",
       "lib/middleware.js",
       "lib/body.js",
       "lib/static.js",
