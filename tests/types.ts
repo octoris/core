@@ -1,6 +1,6 @@
 // Checked by npm run test:types and never run. A line under @ts-expect-error has to be a type error.
 import http from 'node:http'
-import { GET, POST, compose, group, json, listen, redirect, router, send, serveStatic, toListener, withBody, withHeaders, wrap } from 'octoris'
+import { GET, POST, compose, group, html, json, listen, redirect, router, send, serveStatic, toListener, unsafeHtml, withBody, withHeaders, wrap } from 'octoris'
 import type { Handler, Middleware, OctorisRequest, OctorisResponse, Route } from 'octoris'
 
 type User = { name: string }
@@ -117,3 +117,9 @@ GET('/', () => fetch('http://localhost'))
 router([list], { notFound: withLogging(({ path }) => json(404, path)) })
 // @ts-expect-error notFound has to be a handler
 router([list], { notFound: send(404, '') })
+
+send(200, html`<ul>${['a', 1].map(item => html`<li>${item}</li>`)}</ul>${unsafeHtml('<b>')}${null}${new Date()}`).status.toFixed()
+// @ts-expect-error an await is missing
+html`${Promise.resolve('a')}`
+// @ts-expect-error objects can not be shown
+html`${{ a: 1 }}`
