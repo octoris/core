@@ -198,12 +198,12 @@ Handlers know their params from the path:
 GET('/users/:id', ({ params }) => json(200, params.id)) // params.id is a string
 ```
 
-When you write a handler on its own, give `Request` the path. Add to it for anything your middleware puts on the request:
+When you write a handler on its own, give `OctorisRequest` the path. Add to it for anything your middleware puts on the request:
 
 ```ts
-import type { Request } from 'octoris'
+import type { OctorisRequest } from 'octoris'
 
-function getUser ({ params, user }: Request<'/users/:id'> & { user: string }) {
+function getUser ({ params, user }: OctorisRequest<'/users/:id'> & { user: string }) {
   return json(200, { id: params.id, user })
 }
 ```

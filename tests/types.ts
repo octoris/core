@@ -1,7 +1,7 @@
 // Checked by npm run test:types and never run. A line under @ts-expect-error has to be a type error.
 import http from 'node:http'
 import { GET, POST, group, json, listen, redirect, router, send, serveStatic, toListener, withBody, withHeaders } from 'octoris'
-import type { Handler, Request, Response, Route } from 'octoris'
+import type { Handler, OctorisRequest, OctorisResponse, Route } from 'octoris'
 
 type User = { name: string }
 
@@ -23,13 +23,13 @@ POST('/users/:id', withBody({}, ({ params, body }) => json(201, [params.id.lengt
 POST('/users/:id', smallBody(({ params }) => json(201, params.id.length)))
 
 // Handlers can be made on their own
-function getUser ({ params }: Request<'/users/:id'>): Response {
+function getUser ({ params }: OctorisRequest<'/users/:id'>): OctorisResponse {
   return json(200, params.id.length)
 }
 const list: Route = GET('/users/:id', getUser)
 
 // Middleware can add to the request
-function withUser (handler: Handler<Request & { user: User }>): Handler {
+function withUser (handler: Handler<OctorisRequest & { user: User }>): Handler {
   return request => handler({ ...request, user: { name: 'jim' } })
 }
 
@@ -44,7 +44,7 @@ function withLogging (handler: Handler): Handler {
 }
 
 GET('/me', withUser(({ user }) => json(200, user.name)))
-GET('/users/:id', ({ params, user }: Request<'/users/:id'> & { user: User }) => json(200, params.id + user.name))
+GET('/users/:id', ({ params, user }: OctorisRequest<'/users/:id'> & { user: User }) => json(200, params.id + user.name))
 
 // Groups can be nested or spread
 const app = router([
@@ -64,7 +64,7 @@ http.createServer(toListener(app))
 status.finally(() => {})
 
 // Helpers are curried
-const ok: Response = send(200)('Hello')
+const ok: OctorisResponse = send(200)('Hello')
 json(200)({ a: 1 })
 redirect(302)('/login')
 withHeaders({ a: ['b', 'c'] })(ok)
@@ -95,3 +95,5 @@ serveStatic({})
 router(list)
 // @ts-expect-error an app is needed
 listen({ port: 3000 })
+// @ts-expect-error the response from fetch is a different one
+GET('/', () => fetch('http://localhost'))
