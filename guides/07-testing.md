@@ -79,6 +79,31 @@ function makeRequest (method, path, rest) {
 await app(makeRequest('GET', '/users', { query: { page: '2' } }))
 ```
 
+## Testing a login
+
+A login gives you a cookie, and a browser sends it along with every request after that
+
+To set that up in a test you can:
+
+```js
+async function logIn (app) {
+  const body = { name: 'jim', password: 'correct horse' }
+  const { headers } = await app({ method: 'POST', path: '/login', body })
+
+  // Only the first part is for the server, the rest are options for the browser
+  return headers['set-cookie'].map(cookie => cookie.split(';')[0]).join('; ')
+}
+
+test('shows your account', async () => {
+  const cookie = await logIn(app)
+  const response = await app({ method: 'GET', path: '/account', headers: { cookie } })
+
+  assert.equal(response.status, 200)
+})
+```
+
+The [notes example](https://github.com/octoris/core/blob/main/examples/notes/tests/browser.js) goes one step further, with a small browser for tests that remembers its cookies.
+
 ## Testing one handler
 
 A handler is a function too, so you don't always need the whole app. Call it with only the things it uses:

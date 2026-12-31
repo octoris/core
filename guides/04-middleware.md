@@ -203,6 +203,22 @@ listen({
 }, cors(app))
 ```
 
+### Only for a part of your app
+
+Sometimes only your API is for other websites, and your pages aren't. Then pick by the path:
+
+```js
+function withApiCors (handler) {
+  const withSite = withCors({ origin: 'https://example.com' }, handler)
+
+  return request => request.path.startsWith('/api/') ? withSite(request) : handler(request)
+}
+
+listen({ port: 3000 }, withApiCors(app))
+```
+
+This still goes around your whole app, so it can answer when a browser asks for permission.
+
 ## Keeping other websites out
 
 A form on another website can send a request to yours. When someone is logged in, that could change something in their account without them knowing. `withSameOrigin` refuses those requests:
@@ -229,6 +245,36 @@ const withSite = compose(withCors({ origin: site }), withSameOrigin({ allow: sit
 
 listen({ port: 3000 }, withSite(app))
 ```
+
+## Security headers
+
+A few headers tell browsers to be more careful with your pages. The right ones depend on your app, so Octoris doesn't pick them for you. This is a good start:
+
+```js
+const policy = [
+  "default-src 'self'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'none'"
+].join('; ')
+
+function withSecurity (handler) {
+  return async request => withHeaders({
+    'content-security-policy': policy,
+    'referrer-policy': 'same-origin',
+    'x-content-type-options': 'nosniff'
+  }, await handler(request))
+}
+```
+
+| Header | What it does |
+|---|---|
+| `content-security-policy` | Only loads scripts, styles and images from your own website, and doesn't let others show your pages inside of theirs |
+| `referrer-policy` | Doesn't tell other websites which page someone came from |
+| `x-content-type-options` | Stops browsers from guessing what kind of file something is |
+
+> [!IMPORTANT]
+> This policy also blocks scripts and styles that are written inside of your html, so put those in their own files. When something on your page doesn't load anymore, the console of your browser tells you what was blocked
 
 ## When a handler throws
 

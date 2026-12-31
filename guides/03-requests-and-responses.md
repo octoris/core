@@ -329,6 +329,28 @@ function logout () {
 > [!WARNING]
 > Users can change their cookies. For a login, use a long random id like `randomUUID()` from `node:crypto`, and look up who it belongs to in your database. Never put something like `admin=true` in there
 
+#### Showing a message once
+
+To show something like "Saved!" after you move a user to another page, put it in a cookie and remove it as soon as it's shown:
+
+```js
+const message = { name: 'message', sameSite: 'strict' }
+
+function saveNote () {
+  return withCookie({ ...message, value: 'Saved!', maxAge: 60 }, redirect(303, '/notes'))
+}
+
+function listNotes (request) {
+  const { message: text } = parseCookies(request)
+  const response = send(200, html`
+    ${text && html`<p role="status">${text}</p>`}
+    <h1>Your notes</h1>
+  `)
+
+  return text ? withoutCookie(message, response) : response
+}
+```
+
 ### Streams
 
 A stream sends data piece by piece, so you don't need all of it in memory:
