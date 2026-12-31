@@ -145,7 +145,45 @@ Each one gives you a plain object, nothing is sent until your handler returns it
 send(200, `<h1>Hello ${query.name}!</h1>`)
 ```
 
-Escape it first with a template library, use `json`, or send it as plain text:
+Use `html` for that. It escapes every value, so any damaging html ends up as just text:
+
+```js
+import { html, send } from 'octoris'
+
+send(200, html`<h1>Hello ${query.name}!</h1>`)
+```
+
+You can use pieces of `html` in each other, and lists work too:
+
+```js
+function userPage ({ name, isAdmin, posts }) {
+  return html`
+    <h1>${name}</h1>
+    ${isAdmin && html`<a href="/admin">Admin</a>`}
+    <ul>
+      ${posts.map(post => html`<li>${post.title}</li>`)}
+    </ul>
+  `
+}
+
+send(200, userPage(user))
+```
+
+- Nothing is shown for `true`, `false`, `null` and `undefined`, so `&&` works the way you'd expect
+- Always put quotes around attributes, like `href="${url}"`. Octoris lets you know when you forget
+- A link that would run a script, like `javascript:alert(1)`, is replaced with `#`
+- Values can't go inside of a `<script>` or `<style>` tag, because escaping doesn't make them safe there
+
+If you already have HTML that you trust, like the result of a Markdown library, use `unsafeHtml`:
+
+```js
+html`<article>${unsafeHtml(renderMarkdown(post))}</article>`
+```
+
+> [!CAUTION]
+> `unsafeHtml` doesn't escape anything. Many Markdown libraries leave HTML from users in there, so clean that up first
+
+When you don't need a page, use `json`, or send it as plain text:
 
 ```js
 withHeaders({ 'content-type': 'text/plain; charset=utf-8' }, send(200, `Hello ${query.name}!`))
