@@ -1,0 +1,225 @@
+# Requests and responses
+
+A handler takes a request and returns a response. Both are plain objects:
+
+```js
+function greet ({ query }) {
+  return json(200, { hello: query.name ?? 'stranger' })
+}
+
+// GET /greet?name=jim
+// { hello: 'jim' }
+```
+
+Handlers can be async too, so you can `await` whatever you need before you return:
+
+```js
+async function getUser ({ params }) {
+  const user = await findUser(params.id)
+
+  return user ? json(200, user) : json(404, { error: 'There is no user with that id' })
+}
+```
+
+## The request
+
+| Name | What it is |
+|---|---|
+| `method` | The method, like `GET` |
+| `path` | The path without the query, like `/users/1` |
+| `params` | The [params](02-routes.md#params) from your route |
+| `query` | Everything after the `?` |
+| `headers` | The headers, with their names in lower case |
+| `raw` | The request from Node.js, for anything else you need |
+
+Middleware can add to this, like `withBody` does with `body`.
+
+### Query
+
+Values in the query are always strings. When a name is used more than once you get a list:
+
+```js
+// ?page=2&tag=a&tag=b
+{ page: '2', tag: ['a', 'b'] }
+```
+
+A user decides what's in there, so `query.tag` can be a string, a list or `undefined`. If you always want a list, this does the trick:
+
+```js
+const tags = [query.tag ?? []].flat()
+```
+
+## Request bodies
+
+Wrap your handler in `withBody` to read what a user sends:
+
+```js
+function createUser ({ body }) {
+  if (typeof body?.name !== 'string') {
+    return json(400, { error: 'A user needs a name' })
+  }
+
+  return json(201, { name: body.name })
+}
+
+const app = router([
+  POST('/users', withBody({}, createUser))
+])
+```
+
+It picks how to read the body by its content type:
+
+| Content type | What you get in `body` |
+|---|---|
+| JSON | The parsed value |
+| A url encoded form | An object, the values work the same as in the query |
+| Plain text | A string |
+| Nothing was sent | `undefined` |
+
+`withBody` makes sure a body can be read, but it doesn't know what your app needs. JSON can be any value, even `null`, so always check it.
+
+When a body can't be read, your handler doesn't run and the user gets one of these:
+
+| Status | When |
+|---|---|
+| 400 | The body is broken, like JSON with a missing bracket |
+| 413 | The body is larger than the limit |
+| 415 | The content type is not supported, or the body is compressed |
+
+### Changing the limit
+
+A body can be 1 MB by default. The `limit` is in bytes:
+
+```js
+POST('/users', withBody({ limit: 10_000 }, createUser))
+```
+
+You can also leave out the handler, and reuse what you get back:
+
+```js
+const withSmallBody = withBody({ limit: 10_000 })
+
+const app = router([
+  POST('/users', withSmallBody(createUser)),
+  POST('/posts', withSmallBody(createPost))
+])
+```
+
+Or wrap your whole app, so every route has a `body`:
+
+```js
+listen({ port: 3000 }, withBody({}, app))
+```
+
+A body can only be read once, so when you wrap both your app and a route, the limit of the app is used.
+
+### File uploads
+
+`withBody` leaves `multipart/form-data` alone, so `body` is not there for those requests. You can read them from `raw` with a package that parses uploads.
+
+## Responses
+
+There are three functions to make a response:
+
+```js
+json(200, { id: 1 })
+send(200, '<h1>Hello!</h1>')
+redirect(302, '/login')
+```
+
+Each one gives you a plain object, nothing is sent until your handler returns it:
+
+```js
+{ status: 200, headers: { 'content-type': 'application/json' }, body: '{"id":1}' }
+```
+
+### Sending text
+
+`send` treats a string as HTML. That is great for pages, but it means you should **never put something from a user straight into it**, or they can run scripts on your page:
+
+```js
+// Don't do this, the name can be a <script>
+send(200, `<h1>Hello ${query.name}!</h1>`)
+```
+
+Escape it first with a template library, use `json`, or send it as plain text:
+
+```js
+withHeaders({ 'content-type': 'text/plain; charset=utf-8' }, send(200, `Hello ${query.name}!`))
+```
+
+### Sending nothing
+
+Use an empty string:
+
+```js
+send(204, '')
+```
+
+### Redirects
+
+The status can be 301, 302, 303, 307 or 308. A 303 is what you want after a form, so the browser loads the next page with a `GET`:
+
+```js
+redirect(303, '/thanks')
+```
+
+Be careful when the url comes from a user, because it could send people to a different website.
+
+### Headers
+
+`withHeaders` adds headers to a response, and replaces any that are already there:
+
+```js
+withHeaders({ 'cache-control': 'no-store' }, json(200, { id: 1 }))
+```
+
+Use a list to send the same header more than once, which is how you set multiple cookies:
+
+```js
+withHeaders({
+  'set-cookie': ['theme=dark; Path=/', 'lang=en; Path=/']
+}, send(200, 'Saved!'))
+```
+
+### Streams
+
+A stream sends data piece by piece, so you don't need all of it in memory:
+
+```js
+import { Readable } from 'node:stream'
+
+async function * toCsv (users) {
+  yield 'id,name\n'
+
+  for await (const { id, name } of users) {
+    yield `${id},${name}\n`
+  }
+}
+
+function exportUsers () {
+  const csv = Readable.from(toCsv(findAllUsers()))
+
+  return withHeaders({ 'content-type': 'text/csv; charset=utf-8' }, send(200, csv))
+}
+```
+
+- Octoris doesn't know what is in a stream, so set the content type yourself
+- When a user leaves early, the stream is closed for you
+- When a stream fails halfway, the connection is cut. The status was already sent by then, so it is too late for a 500
+
+> To send files from a folder, use `serveStatic`. It takes care of content types, caching and missing files.
+
+## Leaving out an argument
+
+`send`, `json`, `redirect` and `withHeaders` all wait for their last argument, so you can make your own helpers out of them:
+
+```js
+const ok = json(200)
+const notFound = json(404)
+const noStore = withHeaders({ 'cache-control': 'no-store' })
+
+ok({ id: 1 })
+notFound({ error: 'There is no user with that id' })
+noStore(ok({ id: 1 }))
+```
