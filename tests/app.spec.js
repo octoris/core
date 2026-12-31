@@ -29,6 +29,23 @@ test('router() answers with a 404 when there is no route', async () => {
   assert.match(headers['content-type'], /^text\/plain/)
 })
 
+test('router() lets notFound answer when there is no route, for any method', async () => {
+  const custom = router([GET('/users/:id', () => json(200, 1))], {
+    notFound: async ({ method, path, params, user }) => json(404, { method, path, params, user })
+  })
+
+  for (const method of ['GET', 'POST']) {
+    assert.deepEqual(
+      await custom({ method, path: '/users/1/nope', user: 'jim' }),
+      json(404, { method, path: '/users/1/nope', params: {}, user: 'jim' })
+    )
+  }
+
+  assert.equal((await custom({ method: 'GET', path: '/users/1' })).status, 200)
+  assert.equal((await custom({ method: 'POST', path: '/users/1' })).status, 405)
+  assert.equal((await custom({ method: 'GET', path: '/%zz' })).status, 400)
+})
+
 test('router() answers with a 405 and the allowed methods', async () => {
   const { status, headers } = await app({ method: 'DELETE', path: '/users/1' })
 

@@ -114,3 +114,6 @@ router(list)
 listen({ port: 3000 })
 // @ts-expect-error the response from fetch is a different one
 GET('/', () => fetch('http://localhost'))
+router([list], { notFound: withLogging(({ path }) => json(404, path)) })
+// @ts-expect-error notFound has to be a handler
+router([list], { notFound: send(404, '') })

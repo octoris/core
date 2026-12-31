@@ -46,6 +46,13 @@ test('router() and group() explain what is wrong with a list', () => {
   explains(() => group('/a', [null]), /item 1 is null/)
 })
 
+test('router() explains what is wrong with its options', () => {
+  explains(() => router([], home), /options for router, but I got a function/, /\{ notFound: handler \}/)
+  explains(() => router([], null), /options for router, but I got null/)
+  explains(() => router([], { notFound: 'nope' }), /handler for notFound, but I got the string "nope"/)
+  explains(() => router([], { notFound: home() }), /handler for notFound/, /already called/)
+})
+
 test('compose() and wrap() explain what is wrong with middleware', () => {
   function withLogging (handler) {
     return request => handler(request)

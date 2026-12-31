@@ -14,6 +14,5 @@ function notFound ({ path }) {
 
 export default router([
   GET('/', home),
-  GET('/about/:name', about),
-  GET('/*', notFound)
-])
+  GET('/about/:name', about)
+], { notFound })
