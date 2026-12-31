@@ -1,0 +1,127 @@
+# Errors and shutting down
+
+Things go wrong in every app. This guide shows what happens when they do, and how to stop your server without cutting anyone off.
+
+## Return what you expect, throw what you don't
+
+When it doubt, throw it. You are in control, and when there is something you don't expect then go and throw that error!
+
+```js
+async function getUser ({ params }) {
+  const user = await findUser(params.id)
+
+  return user ? json(200, user) : json(404, { error: 'There is no user with that id' })
+}
+```
+
+Leave throwing for things that should never happen, like a database that is gone. You don't need a `try` and `catch` in every handler for those, Octoris catches them for you.
+
+## When a handler throws
+
+By default Octoris does the basics:
+
+- It prints the error in your terminal
+- It answers with a plain 500
+- The rest of the app keeps on chugging down the tracks
+
+Use `onError` to do something else:
+
+```js
+listen({
+  port: 3000,
+  onError: (error, request) => {
+    console.error(request.method, request.path, error)
+
+    return json(500, { error: 'Something went wrong' })
+  }
+}, app)
+```
+
+It gets the error and the request, and gives back a response. It can be async too, for example to report the error somewhere.
+
+> With your own `onError`, Octoris doesn't print the error anymore. Make sure you print or report it yourself, or you won't know that something is broken.
+
+When handling errors, logging, and feedback some things to keep in mind from Octoris:
+
+- **The request is the original one**, so anything your middleware added, like `user`, isn't there
+- **404s and 405s don't end up here**
+- **If `onError` fails too**, Octoris has your back and prints that error then answers with a plain 500
+
+### When it's too late for a 500
+
+The status is the first thing that gets sent. When a stream fails halfway, the user already got a 200.
+
+Octoris cuts the connection instead, so the user can tell that something is missing. Your `onError` still gets the error, but its response isn't sent.
+
+### Errors outside of a handler
+
+Octoris can only catch what your handler waits for. If you start something and don't `await` it, an error in there stops your whole server, like in any other Node.js program:
+
+```js
+function createUser ({ body }) {
+  sendWelcomeEmail(body.email).catch(console.error)
+
+  return json(201, { email: body.email })
+}
+```
+
+The `catch` is what keeps your server running when the email can't be sent.
+
+## Mistakes in your code
+
+When you use Octoris in a way that can't work, you get an error that explains how to fix it. Most of these show up as soon as your app starts: [Here is what that looks like](https://github.com/octoris/core#octoris-has-your-back).
+
+## When the server can't start
+
+`listen` rejects when something is wrong, like a port that is already taken. Without a `catch`, Node.js prints the error and stops, which is usually what you want.
+
+To do something else, catch it:
+
+```js
+try {
+  await listen({ port: 3000 }, app)
+} catch (error) {
+  if (error.code !== 'EADDRINUSE') {
+    throw error
+  }
+
+  console.error('Port 3000 is already taken, is your app still running somewhere?')
+  process.exitCode = 1
+}
+```
+
+## Shutting down
+
+In production that would cut off anyone who is waiting for an answer, each time you put a new version online. Most hosting platforms send your app a `SIGTERM` first, and give it some time to finish.
+
+That's what `close` is for:
+
+```js
+const { close } = await listen({ port: 3000 }, app)
+
+process.once('SIGTERM', () => close())
+```
+
+It stops taking new requests, and lets the running ones finish. Anything that is left after 10 seconds is cut off to help prevent hanging, or slow downloads from blocking.
+
+Change that with `timeout`, in milliseconds:
+
+```js
+close({ timeout: 30_000 })
+```
+
+Keep it shorter than the time your platform gives you, or your app gets stopped before it is done.
+
+### Cleaning up
+
+`close` gives you a promise, so you can wait for the last request before you close things like a database:
+
+```js
+process.once('SIGTERM', async () => {
+  await close()
+  await database.end()
+})
+```
+
+> [!NOTE]
+> Node.js shouls stop by itself when nothing is left to do, so if your app keeps going, something like a timer or another connection is still open
