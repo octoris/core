@@ -1,4 +1,4 @@
-import { send, withHeaders } from 'octoris'
+import { redirect, send, withHeaders } from 'octoris'
 import { findUser } from './accounts/sessions.js'
 
 /**
@@ -7,6 +7,14 @@ import { findUser } from './accounts/sessions.js'
  */
 export function withUser (db) {
   return handler => request => handler({ ...request, user: findUser(db, request) })
+}
+
+/**
+ * Sends a stranger to the page to log in
+ * @sig requireUser : Handler -> Handler
+ */
+export function requireUser (handler) {
+  return request => request.user ? handler(request) : redirect(303, '/login')
 }
 
 /**

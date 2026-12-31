@@ -12,6 +12,17 @@ const schema = `
     user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     expires_at INTEGER NOT NULL
   ) STRICT;
+
+  CREATE TABLE IF NOT EXISTS notes (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    text TEXT NOT NULL,
+    updated_at INTEGER NOT NULL,
+    share_token TEXT UNIQUE
+  ) STRICT;
+
+  CREATE INDEX IF NOT EXISTS notes_by_user ON notes (user_id, updated_at);
 `
 
 /**

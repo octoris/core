@@ -1,38 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createApp } from '../app.js'
-import { openDatabase } from '../database.js'
+import { start } from './browser.js'
 
 const jim = { name: 'jim', password: 'correct horse' }
-
-/**
- * A browser for tests, it remembers cookies between requests
- * @sig startBrowser : Handler -> (String, String, Object) -> Promise Response
- */
-function startBrowser (app) {
-  const cookies = new Map()
-
-  return async (method, path, body, headers = {}) => {
-    const cookie = [...cookies].map(pair => pair.join('=')).join('; ')
-    const response = await app({ method, path, body, headers: { cookie, ...headers } })
-
-    for (const line of response.headers['set-cookie'] ?? []) {
-      const [pair, ...options] = line.split('; ')
-      const [name, value] = pair.split('=')
-
-      options.includes('Max-Age=0') ? cookies.delete(name) : cookies.set(name, value)
-    }
-
-    return response
-  }
-}
-
-function start () {
-  const db = openDatabase(':memory:')
-  const app = createApp(db)
-
-  return { db, app, visit: startBrowser(app) }
-}
 
 test('someone can sign up, log out and log in again', async () => {
   const { visit } = start()

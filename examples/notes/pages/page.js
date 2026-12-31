@@ -8,6 +8,7 @@ function navigation (user) {
   return user
     ? html`
       <span>Hi ${user.name}!</span>
+      <a href="/notes/new">New note</a>
       <form method="post" action="/logout"><button>Log out</button></form>`
     : html`
       <a href="/login">Log in</a>
@@ -39,4 +40,12 @@ export function page (status, { title, user }, content) {
     </main>
   </body>
 </html>`))
+}
+
+/**
+ * The page for something that is not there, or that this user can not see
+ * @sig notFoundPage : Request -> Response
+ */
+export function notFoundPage ({ user }) {
+  return page(404, { title: 'Nothing here', user }, html`<p>This page does not exist. <a href="/">Go back home</a></p>`)
 }

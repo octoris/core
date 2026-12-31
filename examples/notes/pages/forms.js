@@ -19,3 +19,17 @@ export function field ({ name, label, type = 'text', value = '', error, autocomp
       ${error && html`aria-invalid="true" aria-describedby="${name}-error"`}>
     ${error && html`<p class="error" id="${name}-error">${error}</p>`}`
 }
+
+/**
+ * The same as a field, for text that can have more than one line
+ * @sig textField : { name : String, label : String, value : String, error : String } -> Html
+ */
+export function textField ({ name, label, value = '', error }) {
+  // Browsers skip the first line break in here, so this one keeps the ones in the text
+  return html`
+    <label for="${name}">${label}</label>
+    <textarea id="${name}" name="${name}" rows="12"
+      ${error && html`aria-invalid="true" aria-describedby="${name}-error"`}>
+${value}</textarea>
+    ${error && html`<p class="error" id="${name}-error">${error}</p>`}`
+}
