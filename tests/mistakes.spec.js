@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
 import { GET, compose, group, json, listen, redirect, router, send, serveStatic, toListener, withBody, withHeaders, wrap } from '../lib/index.js'
 
 function home () {
@@ -13,12 +14,26 @@ function home () {
 function explains (fn, ...patterns) {
   assert.throws(fn, error => {
     assert.equal(error.name, 'TypeError')
+    assert.match(error.code, /^OCTORIS_[A-Z_]+$/)
     assert.match(error.message, /\n\nTry something like this:\n\n {4}\S/)
     patterns.forEach(pattern => assert.match(error.message, pattern))
 
     return true
   })
 }
+
+test('mistakes have a code that is explained in the guide', () => {
+  const lib = new URL('../lib/', import.meta.url)
+  const files = readdirSync(lib, { recursive: true }).filter(file => file.endsWith('.js'))
+  const source = files.map(file => readFileSync(new URL(file, lib), 'utf8')).join('')
+  const guide = readFileSync(new URL('../guides/06-errors-and-shutting-down.md', import.meta.url), 'utf8')
+  const inSource = source.matchAll(/code: '(OCTORIS_\w+)'/g).map(([, code]) => code)
+  const inGuide = guide.matchAll(/^\| `(OCTORIS_\w+)`/gm).map(([, code]) => code)
+
+  assert.deepEqual([...inGuide].sort(), [...new Set(inSource)].sort())
+  assert.throws(() => send(99, ''), { code: 'OCTORIS_INVALID_STATUS' })
+  assert.throws(() => router([GET('/a', home), GET('/a', home)]), { code: 'OCTORIS_ROUTE_CONFLICT' })
+})
 
 test('groups work with and without spreading them, at any depth', async () => {
   const users = group('/users', [GET('/', home), group('/:id', [GET('/posts', home)])])

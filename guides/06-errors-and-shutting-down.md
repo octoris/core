@@ -49,6 +49,33 @@ When handling errors, logging, and feedback some things to keep in mind from Oct
 - **Your response is sent as it is**, so leave `error.message` out of it. The plain 500 hides those details from your users, your own response has to do the same
 - **If `onError` fails too**, Octoris has your back and prints that error then answers with a plain 500
 
+### Sending errors to a logging service
+
+A printed error takes up several lines, and some services turn every line into its own entry. Print it as JSON to keep it in one piece:
+
+```js
+import { inspect } from 'node:util'
+
+function onError (error, { method, path }) {
+  console.error(JSON.stringify({
+    level: 'error',
+    time: new Date().toISOString(),
+    method,
+    path,
+    code: error?.code,
+    message: error?.message,
+    details: inspect(error)
+  }))
+
+  return json(500, { error: 'Something went wrong' })
+}
+
+listen({ port: 3000, onError }, app)
+```
+
+- `details` has the whole error, including the stack trace and what caused it
+- The query and headers are left out on purpose, because they can have passwords or tokens in them
+
 ### When it's too late for a 500
 
 The status is the first thing that gets sent. When a stream fails halfway, the user already got a 200.
@@ -72,6 +99,28 @@ The `catch` is what keeps your server running when the email can't be sent.
 ## Mistakes in your code
 
 When you use Octoris in a way that can't work, you get an error that explains how to fix it. Most of these show up as soon as your app starts: [Here is what that looks like](https://github.com/octoris/core#octoris-has-your-back).
+
+Every one of them has a `code` too, so you can search your logs for it or get an alert.
+
+And if messaging ever changes or expands, the code will always be the same.
+
+| Code | What is wrong |
+| --- | --- |
+| `OCTORIS_NO_RESPONSE` | A handler or middleware didn't give back a response, often because of a missing `return` or `await` |
+| `OCTORIS_STREAM_CLOSED` | A stream was already closed before it could be sent |
+| `OCTORIS_INVALID_BODY` | `send` or `json` got something it can't send |
+| `OCTORIS_INVALID_STATUS` | The status isn't one that can be used there |
+| `OCTORIS_INVALID_HEADERS` | `withHeaders` didn't get an object with headers |
+| `OCTORIS_INVALID_URL` | `redirect` didn't get a url |
+| `OCTORIS_INVALID_HTML` | `html` or `unsafeHtml` got something it can't show |
+| `OCTORIS_UNSAFE_HTML` | A value in an `html` template is in a place that can't be made safe |
+| `OCTORIS_ROUTE_CONFLICT` | Two routes match the same requests |
+| `OCTORIS_INVALID_PATH` | The path of a route can't work |
+| `OCTORIS_INVALID_ROUTES` | Something in a list of routes isn't a route |
+| `OCTORIS_INVALID_HANDLER` | A handler is missing or isn't a function |
+| `OCTORIS_INVALID_MIDDLEWARE` | Middleware is missing, or doesn't give back a handler |
+| `OCTORIS_INVALID_OPTIONS` | An option is missing or has the wrong value |
+| `OCTORIS_INVALID_APP` | `listen` or `toListener` didn't get an app |
 
 ## When the server can't start
 
