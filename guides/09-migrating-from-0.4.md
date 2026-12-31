@@ -95,7 +95,7 @@ console.log(`Server listening on ${url}`)
 | `route([fixed('users')], [GET(list)])` | `GET('/users', list)` |
 | `route([fixed('users'), param('id')], [GET(one)])` | `GET('/users/:id', one)` |
 | `route(['users'], [GET(list), POST(create)])` | `GET('/users', list)`, `POST('/users', create)` |
-| `route([all()], [GET(notFound)])` | `GET('/*', notFound)` |
+| `route([all()], [GET(notFound)])` | `router(routes, { notFound })` |
 | `concatRoutes([root], routes)` | `group('/root', routes)` |
 | `composeRoutes(options, routes, middleware)` | `router(routes)` |
 

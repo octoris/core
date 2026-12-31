@@ -190,13 +190,24 @@ Octoris answers these for you:
 | 405 | The path exists, but not for this method. The `Allow` header lists the ones that do |
 | 400 | The path is not encoded correctly, like `/%zz` |
 
-To send your own 404 page, add a route that matches everything. It only runs when no other route does:
+To answer a 404 yourself, give `router` a `notFound` handler:
 
 ```js
-GET('/*', () => send(404, '<h1>Nothing to see here</h1>'))
+function notFound ({ path }) {
+  return path.startsWith('/api/')
+    ? json(404, { error: 'There is nothing here' })
+    : send(404, '<h1>Nothing to see here</h1>')
+}
+
+const app = router([
+  GET('/', home),
+  group('/api', apiRoutes)
+], { notFound })
 ```
 
-This one is for `GET`, so with it in place any other method on an unknown path gets a 405 instead of a 404.
+It's a normal handler, so it can use [middleware](04-middleware.md) too.
+
+It only runs when no route has that path. A handler that returns its own 404, like for a user that doesn't exist, is left alone.
 
 ## HEAD requests
 

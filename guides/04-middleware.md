@@ -162,7 +162,7 @@ const app = router([
 You can see what is covered by just looking at your routes.
 
 > [!NOTE]
-> `wrap` only covers your routes, so a 404 for a path that doesn't exist isn't logged here. Wrap your whole app when you want to see those too
+> `wrap` only covers your routes, so a 404 for a path that doesn't exist isn't logged here. Give `router` a [`notFound`](02-routes.md#when-nothing-matches) with the same middleware when you want to see those too, like `{ notFound: withLogging(page) }`
 
 ## When a handler throws
 
