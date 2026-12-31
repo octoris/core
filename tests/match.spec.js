@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DELETE, GET, HEAD, POST, group } from '../lib/routes.js'
-import { buildTree, match } from '../lib/tree.js'
+import { DELETE, GET, HEAD, POST, group } from '../lib/routing/routes.js'
+import { buildTree, match } from '../lib/routing/tree.js'
 
 // Each handler gives back its own name, so a test can tell which route was picked
 function to (name) {

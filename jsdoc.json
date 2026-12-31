@@ -1,18 +1,18 @@
 {
   "source": {
     "include": [
-      "lib/app.js",
-      "lib/routes.js",
-      "lib/responses.js",
-      "lib/html.js",
-      "lib/cookies.js",
-      "lib/middleware.js",
-      "lib/body.js",
-      "lib/upload.js",
-      "lib/cors.js",
-      "lib/origin.js",
-      "lib/static.js",
-      "lib/server.js",
+      "lib/routing/router.js",
+      "lib/routing/routes.js",
+      "lib/responses/responses.js",
+      "lib/responses/html.js",
+      "lib/responses/cookies.js",
+      "lib/middleware/compose.js",
+      "lib/middleware/body.js",
+      "lib/middleware/upload.js",
+      "lib/middleware/cors.js",
+      "lib/middleware/origin.js",
+      "lib/server/static.js",
+      "lib/server/server.js",
       "package.json",
       "README.md"
     ]

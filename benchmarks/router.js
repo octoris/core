@@ -1,6 +1,6 @@
 import findMyWay from 'find-my-way'
-import { GET } from '../lib/routes.js'
-import { buildTree, match } from '../lib/tree.js'
+import { GET } from '../lib/routing/routes.js'
+import { buildTree, match } from '../lib/routing/tree.js'
 import { saveBars } from './chart.js'
 
 const lookups = 500_000

@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { router } from '../lib/app.js'
-import { json, withHeaders } from '../lib/responses.js'
-import { GET, POST, group } from '../lib/routes.js'
+import { router } from '../lib/routing/router.js'
+import { json, withHeaders } from '../lib/responses/responses.js'
+import { GET, POST, group } from '../lib/routing/routes.js'
 
 const app = router([
   group('/users', [
