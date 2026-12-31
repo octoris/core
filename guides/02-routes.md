@@ -100,7 +100,7 @@ GET('/files/*', ({ params }) => json(200, { file: params['*'] }))
 It also matches when nothing is left, so `/files` gives you an empty string.
 
 > [!WARNING]
-> Don't use this value to read files yourself, because it can contain things like `../`. That's what [`serveStatic`](05-static-files.md) is for
+> Don't use this value to read files yourself, because it can contain things like `../`. That's what [`serveStatic`](06-static-files.md) is for
 
 ## Which route wins
 

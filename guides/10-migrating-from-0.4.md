@@ -226,11 +226,11 @@ GET('/public/*', serveStatic({ root: 'public' }))
 
 The `logger` option is gone, so you can use any logger you like. Wrap your app in [middleware](04-middleware.md) to log every request, the first example in there does exactly that.
 
-Errors are printed and answered with a 500. Pass `onError` to `listen` to [do something else](06-errors-and-shutting-down.md#when-a-handler-throws).
+Errors are printed and answered with a 500. Pass `onError` to `listen` to [do something else](07-errors-and-shutting-down.md#when-a-handler-throws).
 
 ## Testing
 
-`debug.inject` is gone, [call your app](07-testing.md) instead:
+`debug.inject` is gone, [call your app](08-testing.md) instead:
 
 ```js
 const response = await app({ method: 'GET', path: '/users/1' })

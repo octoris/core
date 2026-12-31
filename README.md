@@ -130,7 +130,8 @@ Did you run into an error that wasn't helpful? [Let us know](https://github.com/
 | [Getting started](https://octoris.dusty.codes/getting-started.html) | Build a small api, from an empty folder to a test |
 | [Routes](https://octoris.dusty.codes/routes.html) | Paths, params and groups |
 | [Requests and responses](https://octoris.dusty.codes/requests-and-responses.html) | Reading bodies and uploads, and sending JSON, pages, redirects and streams |
-| [Middleware](https://octoris.dusty.codes/middleware.html) | Logging, logins and anything else around your handlers |
+| [Middleware](https://octoris.dusty.codes/middleware.html) | Using it on routes or your whole app, CORS and security headers |
+| [Writing middleware](https://octoris.dusty.codes/writing-middleware.html) | Logging, logins and anything else around your handlers |
 | [Static files](https://octoris.dusty.codes/static-files.html) | Serving files, websites and single page apps |
 | [Errors and shutting down](https://octoris.dusty.codes/errors-and-shutting-down.html) | What happens when things go wrong |
 | [Testing](https://octoris.dusty.codes/testing.html) | Testing apps, handlers and middleware |

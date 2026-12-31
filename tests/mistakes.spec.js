@@ -26,7 +26,7 @@ test('mistakes have a code that is explained in the guide', () => {
   const lib = new URL('../lib/', import.meta.url)
   const files = readdirSync(lib, { recursive: true }).filter(file => file.endsWith('.js'))
   const source = files.map(file => readFileSync(new URL(file, lib), 'utf8')).join('')
-  const guide = readFileSync(new URL('../guides/06-errors-and-shutting-down.md', import.meta.url), 'utf8')
+  const guide = readFileSync(new URL('../guides/07-errors-and-shutting-down.md', import.meta.url), 'utf8')
   const inSource = source.matchAll(/code: '(OCTORIS_\w+)'/g).map(([, code]) => code)
   const inGuide = guide.matchAll(/^\| `(OCTORIS_\w+)`/gm).map(([, code]) => code)
 

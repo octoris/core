@@ -210,7 +210,7 @@ The `limit` is for the whole form with all of its files together, and is 10 MB b
 
 The whole form is kept in memory while your handler runs, so keep the limit as low as you can, and [check who the user is](04-middleware.md#using-more-than-one) before you read it. For really large files, [stream them](#large-files) instead.
 
-Do you want to show the files to other users? Then read [how to serve uploads](05-static-files.md#what-it-doesnt-do) safely.
+Do you want to show the files to other users? Then read [how to serve uploads](06-static-files.md#what-it-doesnt-do) safely.
 
 ### Large files
 
@@ -470,7 +470,7 @@ function exportUsers () {
 - When a stream fails halfway, the connection is cut. The status was already sent by then, so it is too late for a 500
 
 > [!TIP]
-> To send files from a folder, use [`serveStatic`](05-static-files.md). It takes care of content types, caching and missing files.
+> To send files from a folder, use [`serveStatic`](06-static-files.md). It takes care of content types, caching and missing files.
 
 ## Leaving out an argument
 

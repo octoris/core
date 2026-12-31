@@ -115,7 +115,7 @@ test('gets a user', () => {
 })
 ```
 
-[Middleware](04-middleware.md#testing-it) works the same way, wrap a small handler and call the result.
+[Middleware](05-writing-middleware.md#testing-it) works the same way, wrap a small handler and call the result.
 
 ## Testing without a database
 
