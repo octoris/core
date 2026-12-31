@@ -157,15 +157,14 @@ The three places middleware could go are now all the same thing, wrapping a hand
 // One route
 GET('/account', requireToken(account))
 
-// A list of routes, they are plain data so you can map over them
-const admin = group('/admin', routes)
-  .map(route => ({ ...route, handler: requireToken(route.handler) }))
+// A list of routes
+wrap(requireToken, group('/admin', routes))
 
 // The whole app
 listen({ port: 3000 }, requireToken(app))
 ```
 
-A list like `[first, second]` becomes `first(second(app))`.
+A list like `[first, second]` becomes `compose(first, second)`.
 
 ## Request bodies
 

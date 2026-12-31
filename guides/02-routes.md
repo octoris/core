@@ -174,13 +174,9 @@ const app = router([
 Or wrap every handler in a list with middleware:
 
 ```js
-function protect (route) {
-  return { ...route, handler: requireUser(route.handler) }
-}
-
 const app = router([
   GET('/', home),
-  userRoutes.map(protect)
+  wrap(requireUser, userRoutes)
 ])
 ```
 

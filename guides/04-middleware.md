@@ -89,18 +89,19 @@ On one route:
 GET('/account', requireUser(account))
 ```
 
-On a list of routes, because [routes are plain data](02-routes.md#routes-are-plain-data):
+On a list of routes, with `wrap`:
 
 ```js
-function protect (route) {
-  return { ...route, handler: requireUser(route.handler) }
-}
-
 const app = router([
   GET('/', home),
-  group('/account', accountRoutes).map(protect)
+  wrap(requireUser, [
+    GET('/account', account),
+    group('/posts', postRoutes)
+  ])
 ])
 ```
+
+Everything inside of `wrap` gets the middleware, also the routes in a group. The home page is not in there, so anyone can open it.
 
 Or on your whole app:
 
@@ -132,15 +133,36 @@ The order matters. For example, check the user before you read the body, so a st
 POST('/posts', requireUser(withBody({}, createPost)))
 ```
 
-If you find yourself repeating the same ones, give them a name:
+### Composing them
+
+All that wrapping gets hard to read fast. `compose` turns several middleware into one, and they run in the order you write them:
 
 ```js
-function withDefaults (handler) {
-  return withLogging(withoutCache(handler))
-}
+const withPost = compose(withLogging, requireUser, withBody({}))
 
-listen({ port: 3000 }, withDefaults(app))
+POST('/posts', withPost(createPost))
 ```
+
+What you get back is normal middleware, so you can use it in `wrap`, around your whole app, or in another `compose`.
+
+## Leaving out a route
+
+Sometimes you want middleware on everything except one route. Put that route next to `wrap` instead of inside of it:
+
+```js
+const app = router([
+  GET('/reports/:id', getReport), // never logged
+  wrap(withLogging, [
+    GET('/', home),
+    group('/users', userRoutes)
+  ])
+])
+```
+
+You can see what is covered by just looking at your routes.
+
+> [!NOTE]
+> `wrap` only covers your routes, so a 404 for a path that doesn't exist isn't logged here. Wrap your whole app when you want to see those too
 
 ## When a handler throws
 

@@ -171,6 +171,16 @@ function account ({ user }: OctorisRequest & { user: User }) {
 GET('/account', requireUser(account))
 ```
 
+`compose` keeps track of everything that is added, so your handler knows about all of it:
+
+```ts
+const withPost = compose(withLogging, requireUser, withBody({}))
+
+POST('/users/:id/posts', withPost(({ params, user, body }) => {
+  return json(201, { id: params.id, name: user.name, text: body.text })
+}))
+```
+
 ## All the types
 
 | Type | What it is |
@@ -178,6 +188,7 @@ GET('/account', requireUser(account))
 | `OctorisRequest<Path>` | What a handler gets |
 | `OctorisResponse` | What a handler returns |
 | `Handler<Req>` | A function from one to the other |
+| `Middleware<Added>` | A function that wraps a handler, and what it adds to the request |
 | `Route`, `RouteList` | What `GET` and `group` give you, and what `router` takes |
 | `App` | What `router` gives you |
 | `Body` | What you can `send`: a string, bytes or a stream |
