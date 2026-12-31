@@ -215,6 +215,8 @@ html`<article>${unsafeHtml(renderMarkdown(post))}</article>`
 > [!CAUTION]
 > `unsafeHtml` doesn't escape anything. Many Markdown libraries leave HTML from users in there, so clean that up first
 
+Do you already like a template engine, such as Handlebars, EJS or Eta? Those work too, without any setup. They give you a string, and `send` takes a string.
+
 When you don't need a page, use `json`, or send it as plain text:
 
 ```js
