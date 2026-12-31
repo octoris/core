@@ -8,7 +8,7 @@
     "test:types": "npm run build:types && tsc -p tests",
     "docs": "jsdoc -c jsdoc.json",
     "docs:serve": "npm run docs && node scripts/serve-docs.js",
-    "build:types": "tsc",
+    "build:types": "node -e \"fs.rmSync('types', { recursive: true, force: true })\" && tsc",
     "prepack": "npm run build:types",
     "lint:fix": "eslint . --fix",
     "lint": "eslint .",
