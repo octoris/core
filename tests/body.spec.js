@@ -162,6 +162,43 @@ test('withBody() reads bodies that arrive in many parts', async t => {
   assert.equal((await (await post(long, 'text/plain')).json()).body, long)
 })
 
+test('withBody() can keep the bytes that were sent', async t => {
+  const post = await start(t, withBody({ keepBytes: true }, ({ body, bytes }) => json(200, { body, sent: bytes.toString('latin1') })))
+
+  // The spaces and the double key are gone after parsing, but a signature needs them
+  assert.deepEqual(await (await post('{ "a":1,  "a": 2 }', 'application/json')).json(), { body: { a: 2 }, sent: '{ "a":1,  "a": 2 }' })
+  assert.deepEqual(await (await post('b=%41', 'application/x-www-form-urlencoded')).json(), { body: { b: 'A' }, sent: 'b=%41' })
+  assert.deepEqual(await (await post()).json(), { sent: '' })
+  assert.equal((await post('{', 'application/json')).status, 400)
+})
+
+test('withBody() only keeps the bytes when asked to', async t => {
+  const post = await start(t, withBody({}, request => json(200, 'bytes' in request)))
+
+  assert.equal(await (await post('{}', 'application/json')).json(), false)
+  assert.equal(await (await post()).json(), false)
+})
+
+test('withBody() explains when the bytes are already gone', async t => {
+  const errors = []
+  const inner = withBody({ keepBytes: true }, ({ bytes }) => send(200, bytes))
+
+  function onError (error) {
+    errors.push(error)
+
+    return send(500, '')
+  }
+
+  const lost = await start(t, withBody({}, inner), { onError })
+  const kept = await start(t, withBody({ keepBytes: true }, inner))
+
+  assert.equal((await lost('{}', 'application/json')).status, 500)
+  assert.equal(errors[0].code, 'OCTORIS_INVALID_OPTIONS')
+  assert.match(errors[0].message, /POST \/ was already read by another withBody/)
+  assert.equal(await (await kept('{ }', 'application/json')).text(), '{ }')
+  assert.equal((await inner({ method: 'POST', path: '/', body: {}, bytes: Buffer.from('{}') })).status, 200)
+})
+
 test('withBody() lets tests pass in their own body', async () => {
   const app = withBody({}, router([POST('/', echo)]))
 

@@ -138,3 +138,8 @@ listen({ port: 0 }, withCors({ origin: ['https://a.example'], credentials: true 
 compose(withCors({ origin: '*' }), withBody({}))(getUser)
 // @ts-expect-error an origin is missing
 withCors({}, router([]))
+
+// The bytes are missing for multipart requests
+withBody({ keepBytes: true }, ({ bytes }) => json(200, bytes?.length))
+// @ts-expect-error true or false
+withBody({ keepBytes: 'yes' })

@@ -133,6 +133,7 @@ test('withBody() explains missing options right away', () => {
   explains(() => withBody(null, home), /got null/)
   explains(() => withBody({}, undefined), /handler for withBody/)
   explains(() => withBody({ limit: '1mb' }), /the string "1mb"/)
+  explains(() => withBody({ keepBytes: 1 }), /keepBytes of withBody has to be true or false/)
 })
 
 test('serveStatic() explains a missing folder', () => {
