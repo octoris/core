@@ -1,6 +1,6 @@
 {
   "name": "octoris",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "A functional and friendly node http framework",
   "scripts": {
     "test": "node --test \"tests/**/*.spec.js\"",
