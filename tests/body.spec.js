@@ -54,6 +54,14 @@ test('withBody() gives undefined when nothing was sent', async t => {
   assert.deepEqual(await (await post()).json(), { type: 'undefined' })
 })
 
+test('withBody() gives undefined for requests that never have a body', async t => {
+  const { url, close } = await listen({ port: 0 }, withBody({}, echo))
+
+  t.after(close)
+
+  assert.deepEqual(await (await fetch(url)).json(), { type: 'undefined' })
+})
+
 test('withBody() answers with a 400 when the body is broken', async t => {
   const post = await start(t, withBody({}, echo))
 
