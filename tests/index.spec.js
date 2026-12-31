@@ -7,7 +7,7 @@ test('octoris exports the public api', () => {
   assert.deepEqual(Object.keys(octoris).sort(), [
     'DELETE', 'GET', 'HEAD', 'OPTIONS', 'PATCH', 'POST', 'PUT', 'TRACE',
     'compose', 'group', 'html', 'json', 'listen', 'parseCookies', 'pickText', 'redirect', 'router', 'send', 'serveStatic', 'toListener',
-    'unsafeHtml', 'withBody', 'withCookie', 'withCors', 'withHeaders', 'withSameOrigin', 'withoutCookie', 'wrap'
+    'unsafeHtml', 'withBody', 'withCookie', 'withCors', 'withHeaders', 'withSameOrigin', 'withUpload', 'withoutCookie', 'wrap'
   ])
 })
 

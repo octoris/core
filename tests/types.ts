@@ -1,6 +1,7 @@
 // Checked by npm run test:types and never run. A line under @ts-expect-error has to be a type error.
 import http from 'node:http'
-import { GET, POST, compose, group, html, json, listen, parseCookies, pickText, redirect, router, send, serveStatic, toListener, unsafeHtml, withBody, withCookie, withCors, withHeaders, withSameOrigin, withoutCookie, wrap } from 'octoris'
+import { writeFile } from 'node:fs/promises'
+import { GET, POST, compose, group, html, json, listen, parseCookies, pickText, redirect, router, send, serveStatic, toListener, unsafeHtml, withBody, withCookie, withCors, withHeaders, withSameOrigin, withUpload, withoutCookie, wrap } from 'octoris'
 import type { Handler, Middleware, OctorisRequest, OctorisResponse, Route } from 'octoris'
 
 type User = { name: string }
@@ -155,3 +156,19 @@ listen({ port: 0 }, compose(withSameOrigin({}), withSameOrigin({ allow: ['https:
 withSameOrigin({}, getUser)
 // @ts-expect-error there is no such option
 withSameOrigin({ origin: 'https://a.example' }, getUser)
+
+// withUpload adds files and keeps the params, on its own and with other middleware
+POST('/users/:id/photo', withUpload({}, async ({ params, body, files }) => {
+  const [photo] = files.photo ?? []
+
+  if (photo) {
+    await writeFile(params.id, photo.stream())
+  }
+
+  return json(201, [params.id.length, body.name, photo?.name.length])
+}))
+POST('/photos', compose(requireUser, withUpload({ limit: 10 }))(({ user, files }) => json(200, [user.name, files.photo?.length])))
+// @ts-expect-error a user can leave out a file
+withUpload({}, ({ files }) => json(200, files.photo.length))
+// @ts-expect-error the limit is a number
+withUpload({ limit: '1mb' })
