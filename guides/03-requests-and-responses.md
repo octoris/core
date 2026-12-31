@@ -113,6 +113,38 @@ listen({ port: 3000 }, withBody({}, app))
 
 A body can only be read once, so when you wrap both your app and a route, the limit of the app is used.
 
+### Webhooks
+
+Services like Stripe and GitHub sign the requests they send you, so you know that it's really them. You need the exact bytes to check that, because parsing and turning it back into JSON can change them. `keepBytes` adds those as `bytes`:
+
+```js
+import { createHmac, timingSafeEqual } from 'node:crypto'
+
+function isSigned (bytes, signature = '') {
+  const expected = createHmac('sha256', process.env.WEBHOOK_SECRET).update(bytes).digest()
+  const given = Buffer.from(signature, 'hex')
+
+  return given.length === expected.length && timingSafeEqual(given, expected)
+}
+
+function handleWebhook ({ headers, body, bytes }) {
+  if (!isSigned(bytes, headers['x-signature'])) {
+    return json(401, { error: 'The signature is not right' })
+  }
+
+  console.log('Something happened:', body.type)
+
+  return send(204, '')
+}
+
+POST('/webhooks', withBody({ keepBytes: true }, handleWebhook))
+```
+
+Every service does this a little differently, so look at their documentation for the name of the header and what is in it. If they have a package that checks the signature, give it the `bytes`.
+
+> [!IMPORTANT]
+> When you also wrap your whole app in `withBody`, that one reads the body first. Use `keepBytes` there, or only use `withBody` on your routes. Octoris tells you when the bytes are gone
+
 ### File uploads
 
 `withBody` leaves `multipart/form-data` alone, so `body` is not there for those requests. You can read them from `raw` with a package that parses uploads.
