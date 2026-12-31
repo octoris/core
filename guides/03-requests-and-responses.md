@@ -216,13 +216,66 @@ redirect(303, '/thanks')
 withHeaders({ 'cache-control': 'no-store' }, json(200, { id: 1 }))
 ```
 
-Use a list to send the same header more than once, which is how you set multiple cookies:
+Use a list to send the same header more than once, like for preloading files:
 
 ```js
 withHeaders({
-  'set-cookie': ['theme=dark; Path=/', 'lang=en; Path=/']
-}, send(200, 'Saved!'))
+  link: ['</main.css>; rel=preload; as=style', '</app.js>; rel=preload; as=script']
+}, send(200, page))
 ```
+
+### Cookies
+
+`parseCookies` reads the cookies from a request, and `withCookie` adds one to a response:
+
+```js
+import { json, parseCookies, redirect, withCookie } from 'octoris'
+
+function getTheme (request) {
+  const { theme = 'light' } = parseCookies(request)
+
+  return json(200, { theme })
+}
+
+function saveTheme ({ body }) {
+  const cookie = { name: 'theme', value: String(body.theme), maxAge: 31_536_000 }
+
+  return withCookie(cookie, redirect(303, '/'))
+}
+```
+
+The value is encoded for you. Use `withCookie` more than once to set more than one.
+
+These are the options, next to `name` and `value`:
+
+| Option | Default | What it does |
+|---|---|---|
+| `maxAge` | | How many seconds the cookie lasts. Without it, the cookie goes away when the browser closes |
+| `httpOnly` | `true` | Scripts on the page can't read it |
+| `secure` | `true` | Only sent over HTTPS |
+| `sameSite` | `'lax'` | If other websites can send it along. `'strict'` is never, `'none'` is always |
+| `path` | `'/'` | Which part of your website gets it |
+| `domain` | | Set this to share it with your subdomains |
+
+> [!IMPORTANT]
+> If a cookie isn't saved while you're developing, it's probably `secure`. Not every browser accepts those from `http://localhost`, and none do from an address like `http://192.168.1.10`. Use something like `secure: process.env.NODE_ENV === 'production'` then.
+
+To remove a cookie, use `withoutCookie` with the same options. It's nice to keep those in one place:
+
+```js
+const session = { name: 'session', sameSite: 'strict' }
+
+function login () {
+  return withCookie({ ...session, value: randomUUID() }, redirect(303, '/account'))
+}
+
+function logout () {
+  return withoutCookie(session, redirect(303, '/'))
+}
+```
+
+> [!WARNING]
+> Users can change their cookies. For a login, use a long random id like `randomUUID()` from `node:crypto`, and look up who it belongs to in your database. Never put something like `admin=true` in there
 
 ### Streams
 

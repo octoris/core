@@ -26,7 +26,7 @@ A small, functional http framework for Node.js with no dependencies.
 - **Easy to test**, call your app with a request and look at the response. [No server, no mocks](#easy-to-test)
 - **Handlers are just functions** that take a request and return a response
 - **Middleware is just function composition**
-- **No dependencies**, installing Octoris adds one package of about 120 kB, the smallest in [our benchmarks](https://github.com/octoris/core/tree/main/benchmarks#size)
+- **No dependencies**, installing Octoris adds one package under 150 kB, the smallest in [our benchmarks](https://github.com/octoris/core/tree/main/benchmarks#size)
 - **Fast**, it keeps up with Hono and uses over 30% less CPU than Express in [our benchmarks](#performance)
 - **Kind errors**, when something is wrong [Octoris has your back](#octoris-has-your-back)
 - **Careful by default**, and [tested against hostile input](#reliability-and-safety)
