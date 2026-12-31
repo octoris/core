@@ -23,8 +23,8 @@
   <text class="muted" x="24" y="52">Everything npm install adds, lower is better · Node.js 24.21.0 · 2026-12-31</text>
   <text class="group" x="112" y="90">Size on disk (kB)</text>
   <text class="group" x="102" y="118" text-anchor="end">octoris</text>
-  <path class="main" d="M112 106h5.7q4 0 4 4v8q0 4 -4 4H112z"/>
-  <text class="group" x="129.7" y="118">167</text>
+  <path class="main" d="M112 106h6.3q4 0 4 4v8q0 4 -4 4H112z"/>
+  <text class="group" x="130.3" y="118">178</text>
   <text class="muted" x="102" y="140" text-anchor="end">hono</text>
   <path class="bar" d="M112 128h45.8q4 0 4 4v8q0 4 -4 4H112z"/>
   <text class="" x="169.8" y="140">856</text>
