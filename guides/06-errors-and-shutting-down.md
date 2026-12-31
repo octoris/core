@@ -4,7 +4,7 @@ Things go wrong in every app. This guide shows what happens when they do, and ho
 
 ## Return what you expect, throw what you don't
 
-When it doubt, throw it. You are in control, and when there is something you don't expect then go and throw that error!
+When you know something can happen, like a missing user, return a response for it:
 
 ```js
 async function getUser ({ params }) {
@@ -14,7 +14,7 @@ async function getUser ({ params }) {
 }
 ```
 
-Leave throwing for things that should never happen, like a database that is gone. You don't need a `try` and `catch` in every handler for those, Octoris catches them for you.
+When there is something you don't expect, like a database that is gone, then go and throw that error! You don't need a `try` and `catch` in every handler for those, Octoris catches them for you.
 
 ## When a handler throws
 
@@ -45,6 +45,7 @@ When handling errors, logging, and feedback some things to keep in mind from Oct
 
 - **The request is the original one**, so anything your middleware added, like `user`, isn't there
 - **404s and 405s don't end up here**
+- **Your response is sent as it is**, so leave `error.message` out of it. The plain 500 hides those details from your users, your own response has to do the same
 - **If `onError` fails too**, Octoris has your back and prints that error then answers with a plain 500
 
 ### When it's too late for a 500
