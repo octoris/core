@@ -208,9 +208,56 @@ The `limit` is for the whole form with all of its files together, and is 10 MB b
 > [!WARNING]
 > The `name` and `type` of a file are whatever the user says they are. Don't use the name as a path, because `../../app.js` is a name too. And a `type` of `image/png` doesn't mean that it's really an image
 
-The whole form is kept in memory while your handler runs, so keep the limit as low as you can, and [check who the user is](04-middleware.md#using-more-than-one) before you read it. For really large files, like videos, let the browser send them straight to a storage service instead.
+The whole form is kept in memory while your handler runs, so keep the limit as low as you can, and [check who the user is](04-middleware.md#using-more-than-one) before you read it. For really large files, [stream them](#large-files) instead.
 
 Do you want to show the files to other users? Then read [how to serve uploads](05-static-files.md#what-it-doesnt-do) safely.
+
+### Large files
+
+Without `withBody` or `withUpload`, nothing reads the request before you do. `raw` is a stream, so you can save a file of any size without keeping it in memory:
+
+```js
+import { randomUUID } from 'node:crypto'
+import { createWriteStream } from 'node:fs'
+import { rm } from 'node:fs/promises'
+import { pipeline } from 'node:stream/promises'
+import { PUT, json } from 'octoris'
+
+const maxSize = 5_000_000_000
+
+async function saveVideo ({ headers, raw }) {
+  // Also refuses requests that don't say how large they are
+  if (!(Number(headers['content-length']) <= maxSize)) {
+    return json(413, { error: 'A video can be 5 GB at most' })
+  }
+
+  const id = randomUUID()
+  const path = `uploads/${id}`
+
+  try {
+    await pipeline(raw, createWriteStream(path))
+  } catch (error) {
+    // The user left halfway, don't keep half a video
+    await rm(path, { force: true })
+
+    throw error
+  }
+
+  return json(201, { id })
+}
+
+PUT('/videos', saveVideo)
+```
+
+The file is the whole body here, not part of a form, so send it with a script:
+
+```js
+await fetch('/videos', { method: 'PUT', body: input.files[0] })
+```
+
+> [!IMPORTANT]
+> - Node.js stops requests that take longer than 5 minutes. Change `server.requestTimeout` to allow more, the `server` comes from `listen`
+> - Don't wrap your whole app in `withBody` when you do this, it answers these requests with a 415. Use it on the routes that need it
 
 ## Responses
 
