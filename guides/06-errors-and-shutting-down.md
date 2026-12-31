@@ -123,6 +123,41 @@ And if messaging ever changes or expands, the code will always be the same.
 | `OCTORIS_INVALID_OPTIONS` | An option is missing or has the wrong value |
 | `OCTORIS_INVALID_APP` | `listen` or `toListener` didn't get an app |
 
+## Changing the answers from Octoris
+
+Octoris answers some requests by itself, like a 405 for the wrong method or a 400 for a body that is broken. Those are plain text, and have a `reason`:
+
+```js
+{
+  status: 405,
+  headers: { … },
+  body: 'PUT is not allowed here',
+  reason: 'PUT is not allowed here'
+}
+```
+
+Answers from your handlers don't have one, so middleware can tell them apart. This turns them into JSON:
+
+```js
+function withJsonErrors (handler) {
+  return async request => {
+    const response = await handler(request)
+
+    if (!response.reason) {
+      return response
+    }
+
+    const headers = { ...response.headers, 'content-type': 'application/json' }
+
+    return withHeaders(headers, json(response.status, { error: response.reason }))
+  }
+}
+
+listen({ port: 3000 }, withJsonErrors(app))
+```
+
+The other headers are kept, because a 405 also tells which methods are allowed. Put this around your whole app, because the 405 comes from the router. The `reason` itself is never sent.
+
 ## When the server can't start
 
 `listen` rejects when something is wrong, like a port that is already taken. Without a `catch`, Node.js prints the error and stops, which is usually what you want.

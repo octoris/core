@@ -1,6 +1,6 @@
 // Checked by npm run test:types and never run. A line under @ts-expect-error has to be a type error.
 import http from 'node:http'
-import { GET, POST, compose, group, html, json, listen, parseCookies, redirect, router, send, serveStatic, toListener, unsafeHtml, withBody, withCookie, withCors, withHeaders, withoutCookie, wrap } from 'octoris'
+import { GET, POST, compose, group, html, json, listen, parseCookies, pickText, redirect, router, send, serveStatic, toListener, unsafeHtml, withBody, withCookie, withCors, withHeaders, withoutCookie, wrap } from 'octoris'
 import type { Handler, Middleware, OctorisRequest, OctorisResponse, Route } from 'octoris'
 
 type User = { name: string }
@@ -143,3 +143,9 @@ withCors({}, router([]))
 withBody({ keepBytes: true }, ({ bytes }) => json(200, bytes?.length))
 // @ts-expect-error true or false
 withBody({ keepBytes: 'yes' })
+
+// Picking text gives a string for every name
+const picked = pickText(['title', 'text'], {})
+picked.title.trim() + pickText(['q'])(null).q.trim()
+// @ts-expect-error this field was not picked
+picked.other
