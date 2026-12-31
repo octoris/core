@@ -1,6 +1,6 @@
 {
   "name": "octoris",
-  "version": "0.4.4",
+  "version": "0.5.0",
   "description": "A functional and friendly node http framework",
   "scripts": {
     "test": "node --test \"tests/**/*.spec.js\"",
@@ -16,8 +16,7 @@
     "notes": "node examples/notes/index.js",
     "html": "node examples/simple-html/index.js",
     "ac": "git add . && npx git-cz",
-    "commit": "npx git-cz",
-    "release": "npx standard-version"
+    "commit": "npx git-cz"
   },
   "repository": {
     "type": "git",
@@ -34,7 +33,7 @@
   "bugs": {
     "url": "https://github.com/octoris/core/issues"
   },
-  "homepage": "https://octoris.gitbook.io/octoris/",
+  "homepage": "https://octoris.dusty.codes",
   "devDependencies": {
     "@types/node": "24.19.5",
     "eslint": "10.17.0",

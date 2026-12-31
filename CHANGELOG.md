@@ -1,6 +1,50 @@
 # Changelog
 
-All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+All notable changes to this project will be documented in this file.
+
+## v0.5.0
+
+Octoris is back, and it's a whole new version! Routes, requests and responses are plain data now, and everything else is a function.
+
+**Almost everything changed, so an app made for 0.4 is most likely broken.** The [migration guide](https://octoris.dusty.codes/migrating-from-0.4.html) shows what to use instead.
+
+### Security
+
+- `@octoris/static` lets anyone read files outside of the public folder. Please use the built in `serveStatic` instead
+
+### Breaking
+
+- Needs Node.js 24 or newer
+- Octoris is an ES module, `require('octoris')` still works
+- Routes are made with functions like `GET('/users/:id', getUser)`, and put together with `router` and `group`
+- Handlers get a `request` and return a response, there is no `ctx` anymore
+- Middleware takes a handler and gives back a new one
+- `json` turns data into a string for you, and `redirect` takes a status first
+- `listen` gives back an object with `url`, `server` and `close`
+- Removed `utils`, `debug` and the built in logger
+
+### New
+
+- No dependencies at all
+- `withBody` reads JSON, forms and text, and can keep the bytes to check the signature of a webhook
+- `pickText` reads fields as text, whatever a user sends
+- `serveStatic` serves files, with caching and partial downloads
+- `html` makes pages, and escapes every value in them
+- `parseCookies`, `withCookie` and `withoutCookie`, with safe options by default
+- `withCors` lets other websites use your app, and `withSameOrigin` keeps them from changing anything
+- `compose` and `wrap` to use middleware on more than one route
+- `notFound` and `onError` to make your own answers, and a `reason` on the ones from Octoris
+- `close` stops the server without cutting anyone off
+- Errors explain what went wrong and how to fix it, and have a code to search for
+- TypeScript types, that know the params from your path
+- A new [documentation site](https://octoris.dusty.codes) with guides, and a complete [example app](https://github.com/octoris/core/tree/main/examples/notes)
+
+### Fixed
+
+- Routes that share the start of a path don't replace each other anymore
+- An unknown path gets a 404, and a wrong method a 405, instead of a 500
+- Text with characters like `é` or `🎉` isn't cut off anymore
+- `listen` rejects when the port is already taken, instead of stopping your app
 
 ### [0.4.4](https://github.com/dhershman1/octoris/compare/v0.4.3...v0.4.4) (2020-04-06)
 
