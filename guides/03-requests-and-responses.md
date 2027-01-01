@@ -472,6 +472,54 @@ function exportUsers () {
 > [!TIP]
 > To send files from a folder, use [`serveStatic`](06-static-files.md). It takes care of content types, caching and missing files.
 
+#### Sending a lot of rows
+
+Every `yield` is sent by itself, and that adds up. When you have a lot of rows, read them in groups and send each group as one piece:
+
+```js
+function toLine ({ id, name }) {
+  return `${id},${name}\n`
+}
+
+async function * toCsv (groups) {
+  yield 'id,name\n'
+
+  for await (const users of groups) {
+    yield users.map(toLine).join('')
+  }
+}
+
+function exportUsers () {
+  // Gives back arrays of 1,000 users
+  const csv = Readable.from(toCsv(findUsersInGroups(1000)))
+
+  return withHeaders({ 'content-type': 'text/csv; charset=utf-8' }, send(200, csv))
+}
+```
+
+In our [log explorer](https://github.com/octoris/log-explorer-example), an export of a million rows took 15 seconds row by row, and 3.4 seconds in groups of 1,000.
+
+#### Streams with Kyanite
+
+A stream can come from any tool you like. With [Kyanite](https://kyanite.dusty.codes) you build it out of small steps that you can reuse and test by themselves:
+
+```js
+import { filter, into, map, through } from 'kyanite'
+
+const toPieces = through([
+  map(into('', [filter(user => user.active), map(toLine)]))
+])
+
+async function * toCsv (groups) {
+  yield 'id,name\n'
+  yield * toPieces(groups)
+}
+```
+
+`into` runs the steps over one group and joins the lines, and `through` does that for every group that comes in. It was just as fast as the version above in the log explorer.
+
+The steps start over for every group, so something like `take(10)` would take 10 from each of them.
+
 ## Leaving out an argument
 
 `send`, `json`, `redirect` and `withHeaders` all wait for their last argument, so you can make your own helpers out of them:

@@ -199,6 +199,42 @@ close({ timeout: 30_000 })
 
 Keep it shorter than the time your platform gives you, or your app gets stopped before it is done.
 
+### Live updates
+
+Some responses never finish by themselves, like one that keeps sending live updates to a page. `close` can't tell those apart from a slow download, so it waits the full 10 seconds for them.
+
+End them yourself before you call `close`, with an `AbortController`:
+
+```js
+import { Readable } from 'node:stream'
+import { setTimeout } from 'node:timers/promises'
+
+const stopping = new AbortController()
+
+async function * sendVisitors () {
+  while (!stopping.signal.aborted) {
+    yield `data: ${countVisitors()}\n\n`
+
+    // Stops waiting as soon as the server is stopping
+    await setTimeout(1000, undefined, { signal: stopping.signal }).catch(() => {})
+  }
+}
+
+function getVisitors () {
+  const updates = Readable.from(sendVisitors())
+
+  return withHeaders({ 'content-type': 'text/event-stream' }, send(200, updates))
+}
+
+process.once('SIGTERM', () => {
+  stopping.abort()
+
+  return close()
+})
+```
+
+The page reads them with [`EventSource`](https://developer.mozilla.org/en-US/docs/Web/API/EventSource), which connects again by itself once your new version is online.
+
 ### Cleaning up
 
 `close` gives you a promise, so you can wait for the last request before you close things like a database:

@@ -28,6 +28,7 @@ A small, functional http framework for Node.js with no dependencies.
 - **Middleware is just function composition**
 - **No dependencies**, installing Octoris adds one package under 200 kB, the smallest in [our benchmarks](https://github.com/octoris/core/tree/main/benchmarks#size)
 - **Fast**, it keeps up with Hono and uses over 30% less CPU than Express in [our benchmarks](#performance)
+- **Streams are just another body** checkout this app that [exports a million rows](#a-million-rows) with one
 - **Kind errors**, when something is wrong [Octoris has your back](#octoris-has-your-back)
 - **Careful by default**, and [tested against hostile input](#reliability-and-safety)
 
@@ -140,7 +141,22 @@ Did you run into an error that wasn't helpful? [Let us know](https://github.com/
 
 Every function is in the [documentation](https://octoris.dusty.codes/documentation.html), with an example.
 
-Want to see a whole app? The [notes example](https://github.com/octoris/core/tree/main/examples/notes) has accounts, forms, a database, a JSON API and tests.
+Want to see a whole app? The [notes example](https://github.com/octoris/core/tree/main/examples/notes) has accounts, forms, a database, a JSON API and tests. The [log explorer](https://github.com/octoris/log-explorer-example) shows how to import, search and export a lot of data.
+
+## A million rows
+
+This is the [log explorer](https://github.com/octoris/log-explorer-example), an app made with Octoris. It exports a million requests from a database in three ways and in real time:
+
+![A recording of the log explorer. Loading everything into memory stops the server from answering for almost 5 seconds. Streaming the same file keeps every answer within 10 ms.](https://raw.githubusercontent.com/octoris/log-explorer-example/main/images/benchmark.gif)
+
+- **Everything in memory** uses almost 1.5 GB and holds up the whole line for almost 5 seconds
+- **As a stream** the same file stays around 100 MB, so we don't cap out our memory and other pages still open within 10 ms
+
+This is what streams do in any good framework.
+
+In Octoris you return one like any other body, and [the guide](https://octoris.dusty.codes/requests-and-responses.html#streams) shows how to make one.
+
+You can also [run the log explorer yourself](https://github.com/octoris/log-explorer-example#running-it).
 
 ## Performance
 
