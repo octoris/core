@@ -190,8 +190,8 @@ test('answers for files and folders it is not able to serve', async t => {
   assert.equal((await get('/files/folder/')).status, 404)
   assert.equal((await get('/files/loop')).status, 404)
 
-  // The admin user is allowed to read every file
-  if (process.getuid?.() !== 0) {
+  // The admin user is allowed to read every file, and Windows can't lock one this way
+  if (process.getuid?.() > 0) {
     assert.equal((await get('/files/locked.txt')).status, 500)
     assert.equal(errors[0].code, 'EACCES')
   }
