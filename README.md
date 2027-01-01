@@ -188,6 +188,8 @@ However, Octoris has not had a professional security audit. Things like authenti
 
 ## Contribute
 
+The [roadmap](https://github.com/octoris/core/blob/main/ROADMAP.md) shows what we are working on before 1.0.
+
 [Checkout the contribute file here](https://github.com/octoris/core/blob/main/.github/CONTRIBUTING.md)
 
 Please check this file regularly as it is **Subject to change** and **updated** as the project continues to develop and grow!
